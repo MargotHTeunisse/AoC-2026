@@ -1,5 +1,5 @@
 [project]
-name = "2026"
+name = "aoc-2026"
 version = "0.1.0"
 description = "My solutions for Advent of Code 2026, using a TDD approach in Python."
 readme = "README.md"
