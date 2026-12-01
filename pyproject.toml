@@ -1,7 +1,7 @@
 [project]
 name = "2026"
 version = "0.1.0"
-description = "Add your description here"
+description = "My solutions for Advent of Code 2026, using a TDD approach in Python."
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
