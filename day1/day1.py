@@ -2,12 +2,7 @@ import numpy as  np
 import sys
 
 def read_data(filename:str) -> list[int]:
-    data = []
-    with open(filename, "r") as file:
-        for line in file:
-            data.append(int(line))
-    return data
-        
+    return [int(line) for line in open(filename, "r")]
 
 def find_most_common_ids(data: list[int]) -> list[int]:
     unique_ids, counts = np.unique(data, return_counts=True)
