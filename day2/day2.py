@@ -16,6 +16,9 @@ def travel_waypoints(program:str) -> int:
         current_waypoint = next_waypoint
     return distance
 
+def rearrange(program:str) -> str:
+    return program
+
 def main():
     program = read("day2/data/input.txt")
         

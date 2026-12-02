@@ -23,3 +23,21 @@ class TestDay2:
         distance = day2.travel_waypoints(program)
 
         assert distance == expected
+
+    def test_can_rearrange_program(self):
+        program = "vrvbvg"
+
+        rearranged_program = day2.rearrange(program)
+
+        assert rearranged_program == "rvvvbg"
+
+    @pytest.mark.parametrize("program, expected", [
+        ("vrvbvg", 33),
+        ("groovyyoyo", 55),
+        ("roygbvroygbvroygbv", 103)
+    ])
+    def test_rearranged_program_has_optimal_distance(self, program:str, expected:int):
+        rearranged_program = day2.rearrange(program)
+
+        optimized_distance = day2.travel_waypoints(rearranged_program)
+        assert optimized_distance == expected 
