@@ -1,3 +1,9 @@
+import sys
+
+def read(filename) -> str:
+    with open(filename) as file:
+        return file.readline().strip("\n")
+
 def travel_waypoints(program:str) -> int:
     waypoints = "roygbv"
     current_waypoint = "r"
@@ -9,4 +15,13 @@ def travel_waypoints(program:str) -> int:
             distance += (waypoints.index(next_waypoint) - waypoints.index(current_waypoint)) % 6
         current_waypoint = next_waypoint
     return distance
+
+def main():
+    program = read("day2/data/input.txt")
+        
+    distance = travel_waypoints(program)
+    print(f"(Part 1) Travelled distance: {distance}")
+
+if __name__ == "__main__":
+    sys.exit(main())
 

@@ -2,7 +2,12 @@ import day2
 
 import pytest
 
-class TestDay2:                                 
+class TestDay2:
+    def test_can_read_program(self):
+        program = day2.read("day2/data/test_data.txt")
+
+        assert program == "roygbv"
+
     @pytest.mark.parametrize("program, expected", [
         ("o", 1),
         ("y", 2),
