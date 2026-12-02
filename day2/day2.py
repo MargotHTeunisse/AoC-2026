@@ -27,6 +27,9 @@ def main():
     distance = travel_waypoints(program)
     print(f"(Part 1) Travelled distance: {distance}")
 
+    optimized_distance = travel_waypoints(rearrange(program))
+    print(f"(Part 2) Optimized distance: {optimized_distance}")
+
 if __name__ == "__main__":
     sys.exit(main())
 
