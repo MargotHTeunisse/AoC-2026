@@ -17,7 +17,9 @@ def travel_waypoints(program:str) -> int:
     return distance
 
 def rearrange(program:str) -> str:
-    return program
+    waypoints = "rvbgyo"
+    rearranged_program = "".join([wp*program.count(wp) for wp in waypoints])
+    return rearranged_program
 
 def main():
     program = read("day2/data/input.txt")
