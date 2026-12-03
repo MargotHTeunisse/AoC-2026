@@ -1,5 +1,8 @@
+import sys
+
 Coordinate = tuple[int, int]
 Square = tuple[int, int, int]
+RotatedSquare = tuple[int, int, int, int]
 
 def read_tree_coordinates(filename:str) -> set[Coordinate]:
     coordinates = set()
@@ -24,6 +27,9 @@ def find_squares(coordinates:set[Coordinate]) -> set[Square]:
                 squares.add((i, j, size))
 
     return squares
+
+def find_rotated_squares(coordinates:set[Coordinate]) -> set[RotatedSquare]:
+    pass
 
 def main():
     tree_coords = read_tree_coordinates("day3/data/input.txt")

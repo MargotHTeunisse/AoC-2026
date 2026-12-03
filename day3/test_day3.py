@@ -27,3 +27,10 @@ class TestDay3:
         squares = day3.find_squares(tree_coords)
 
         assert squares == expected
+
+    def test_can_find_rotated_squares(self):
+        tree_coords = day3.read_tree_coordinates(f"day3/data/examples/one_square_rot_ex1.txt")
+
+        rotated_squares = day3.find_rotated_squares(tree_coords)
+
+        assert rotated_squares == {(0, 0, 4, 1)}
