@@ -15,9 +15,15 @@ class TestDay3:
 
         assert tree_coords == expected
 
-    def test_can_find_single_square(self):
-        tree_coords = day3.read_tree_coordinates("day3/data/examples/one_square_ex1.txt")
+    @pytest.mark.parametrize("filename, expected", [
+        ("one_square_ex1", {(0, 0, 4)}),
+        ("one_square_ex2", {(0, 1, 3)}),
+        ("one_square_ex4", {(1, 1, 3)}),
+        ("two_squares_ex1", {(0, 0, 3), (1, 1, 1)})
+    ])
+    def test_can_find_squares(self, filename:str, expected:set[day3.Square]):
+        tree_coords = day3.read_tree_coordinates(f"day3/data/examples/{filename}.txt")
 
         squares = day3.find_squares(tree_coords)
 
-        assert squares == {(0, 0, 4, 4)}
+        assert squares == expected

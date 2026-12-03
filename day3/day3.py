@@ -1,5 +1,5 @@
 Coordinate = tuple[int, int]
-Square = tuple[int, int, int, int]
+Square = tuple[int, int, int]
 
 def read_tree_coordinates(filename:str) -> set[Coordinate]:
     coordinates = set()
@@ -15,8 +15,13 @@ def find_squares(coordinates:set[Coordinate]) -> set[Square]:
     while any(coordinates):
         (i, j) = sorted(coordinates)[0]
         coordinates.remove((i, j))
-        squares = squares.union({(i, j, m-i, n-j) for (m, n) in  coordinates 
-                            if (i, n) in coordinates and (m, j) in coordinates})
+        
+        for (m, n) in sorted(coordinates):
+            if m > i:
+                break
+            size = n - j
+            if (i+size, j) in coordinates and (i+size, n) in coordinates:
+                squares.add((i, j, size))
 
     return squares
         
