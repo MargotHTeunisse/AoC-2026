@@ -29,22 +29,18 @@ def find_squares(coordinates:set[Coordinate]) -> set[Square]:
     return squares
 
 def find_rotated_squares(coordinates:set[Coordinate]) -> set[RotatedSquare]:
-    max_height = max({coord[0] for coord in coordinates})
-    max_width = max({coord[1] for coord in coordinates})
-    max_size = min(max_height, max_width)
-
     rotated_squares = set()
-    for size in range(1, max_size+1):
-        for rotation in range(size):
-            if (0, rotation) not in coordinates:
-                continue
-            if (rotation, size) not in coordinates: 
-                continue
-            if (size-rotation, 0) not in coordinates:
-                continue
-            if (size, size-rotation) not in coordinates:
-                continue
-            rotated_squares.add((0, 0, size, rotation))
+    max_size = max({coord[0] for coord in coordinates})
+    for (i, j) in coordinates:
+        for size in range(1, max_size-i+1):
+            for rotation in range(size):
+                if (i+rotation, j-rotation+size) not in coordinates: 
+                    continue
+                if (i+size-rotation, j-rotation) not in coordinates:
+                    continue
+                if (i+size, j+size-2*rotation) not in coordinates:
+                    continue
+                rotated_squares.add((i, j-rotation, size, rotation))
     return rotated_squares
 
 
