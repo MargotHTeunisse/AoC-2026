@@ -24,4 +24,12 @@ def find_squares(coordinates:set[Coordinate]) -> set[Square]:
                 squares.add((i, j, size))
 
     return squares
-        
+
+def main():
+    tree_coords = read_tree_coordinates("day3/data/input.txt")
+
+    squares = find_squares(tree_coords)
+    print(f"(Part 1) Number of squares found: {len(squares)}")
+
+if __name__ == "__main__":
+    sys.exit(main())
