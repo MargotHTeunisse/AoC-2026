@@ -4,19 +4,18 @@ Coordinate = tuple[int, int]
 Square = tuple[int, int, int]
 RotatedSquare = tuple[int, int, int, int]
 
-def read_tree_coordinates(filename:str) -> set[Coordinate]:
-    coordinates = set()
+def read_tree_coordinates(filename:str) -> list[Coordinate]:
+    coordinates = []
     with open(filename) as file:
         for i, line in enumerate(file):
-            coordinates = coordinates.union({(i, j)  
-                                             for j, char in enumerate(line) if char == '#'})
+            coordinates += [(i, j) for j, char in enumerate(line) if char == '#']
     return coordinates
 
-def find_squares(coordinates:set[Coordinate]) -> set[Square]:
+def find_squares(coordinates:list[Coordinate]) -> set[Square]:
     squares = set()
 
-    for no, (i, j) in enumerate(sorted(coordinates)):
-        for (m, n) in sorted(coordinates)[no+1:]:
+    for no, (i, j) in enumerate(coordinates):
+        for (m, n) in coordinates[no+1:]:
             if m > i:
                 break
             size = n - j
@@ -25,7 +24,7 @@ def find_squares(coordinates:set[Coordinate]) -> set[Square]:
 
     return squares
 
-def find_rotated_squares(coordinates:set[Coordinate]) -> set[RotatedSquare]:
+def find_rotated_squares(coordinates:list[Coordinate]) -> set[RotatedSquare]:
     rotated_squares = set()
     max_size = max({coord[0] for coord in coordinates})
     for (i, j) in coordinates:
