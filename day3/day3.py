@@ -29,7 +29,24 @@ def find_squares(coordinates:set[Coordinate]) -> set[Square]:
     return squares
 
 def find_rotated_squares(coordinates:set[Coordinate]) -> set[RotatedSquare]:
-    pass
+    max_height = max({coord[0] for coord in coordinates})
+    max_width = max({coord[1] for coord in coordinates})
+    max_size = min(max_height, max_width)
+
+    rotated_squares = set()
+    for size in range(1, max_size+1):
+        for rotation in range(size):
+            if (0, rotation) not in coordinates:
+                continue
+            if (rotation, size) not in coordinates: 
+                continue
+            if (size-rotation, 0) not in coordinates:
+                continue
+            if (size, size-rotation) not in coordinates:
+                continue
+            rotated_squares.add((0, 0, size, rotation))
+    return rotated_squares
+
 
 def main():
     tree_coords = read_tree_coordinates("day3/data/input.txt")
