@@ -28,6 +28,14 @@ class TestDay3:
 
         assert squares == expected
 
+    def test_find_squares_does_not_exhaust_coordinates(self):
+        tree_coords = day3.read_tree_coordinates(f"day3/data/examples/one_square_ex1.txt")
+        initial_coords = tree_coords.copy()
+
+        day3.find_squares(tree_coords)
+
+        assert tree_coords == initial_coords
+
     @pytest.mark.parametrize("filename, expected", [
         ("one_square_rot_ex1", {(0, 0, 4, 1)}),
         ("one_square_rot_ex2", {(0, 0, 4, 2)}),

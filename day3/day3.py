@@ -15,11 +15,8 @@ def read_tree_coordinates(filename:str) -> set[Coordinate]:
 def find_squares(coordinates:set[Coordinate]) -> set[Square]:
     squares = set()
 
-    while any(coordinates):
-        (i, j) = sorted(coordinates)[0]
-        coordinates.remove((i, j))
-        
-        for (m, n) in sorted(coordinates):
+    for no, (i, j) in enumerate(sorted(coordinates)):
+        for (m, n) in sorted(coordinates)[no+1:]:
             if m > i:
                 break
             size = n - j
@@ -49,6 +46,9 @@ def main():
 
     squares = find_squares(tree_coords)
     print(f"(Part 1) Number of squares found: {len(squares)}")
+
+    rotated_squares = find_rotated_squares(tree_coords)
+    print(f"(Part 2) Number of squares found: {len(rotated_squares)}")
 
 if __name__ == "__main__":
     sys.exit(main())
