@@ -3,6 +3,13 @@ import day4
 import pytest
 
 class TestDay4:
+    def test_can_read_data_as_single_barcode(self):
+        filename = "day4/data/test_data.txt"
+
+        barcode = day4.read_single_barcode(filename)
+
+        assert barcode == "rgbrgbrgbr?rv"
+
     @pytest.mark.parametrize("barcode,expected", [
         ("rgbrgbr", 3),
         ("?rv", 2),
