@@ -1,6 +1,9 @@
 import numpy as np
 import sys
 
+def read_single_barcode(filename:str):
+    return "".join([line.strip("\n") for line in open(filename)])
+
 def get_print_instructions(barcode:str) -> str:
     for period in range(1, len(barcode) + 1):
         instructions = ""
@@ -15,10 +18,14 @@ def get_print_instructions(barcode:str) -> str:
             return instructions
 
 def main():
-    barcodes = [line.strip("\n") for line in open("day4/data/input.txt")]
+    filename = "day4/data/input.txt"
 
+    barcodes = [line.strip("\n") for line in open(filename)]
     part1_result = sum([len(get_print_instructions(bc)) for bc in barcodes])
     print(f"(Part 1) Total length of instructions: {part1_result}")
+
+    part2_result = len(get_print_instructions(read_single_barcode(filename)))
+    print(f"(Part 2) Length of instructions for single barcode: {part2_result}")
 
 if __name__ == "__main__":
     sys.exit(main())
