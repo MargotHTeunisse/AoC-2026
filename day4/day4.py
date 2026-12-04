@@ -1,4 +1,3 @@
-import numpy as np
 import sys
 
 def read_single_barcode(filename:str):
