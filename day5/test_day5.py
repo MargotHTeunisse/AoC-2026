@@ -18,3 +18,11 @@ class TestDay5:
         result: int = day5.process_button_presses(button_presses)
 
         assert result == expected
+
+    def test_can_generate_button_sequences(self):
+        buttons = ["[A]", "[B]"]
+
+        sequences = {button_presses 
+                     for button_presses in day5.generate_button_sequences(buttons)}
+
+        assert sequences  == {"[A][B]",  "[B][A]"}

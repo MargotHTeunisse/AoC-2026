@@ -1,5 +1,8 @@
 import re
 import numpy as np
+import itertools
+
+from typing import Generator
 
 def process_button_presses(button_presses:str) -> int:
     pattern = re.compile("\[([^\]]*)\]")
@@ -37,3 +40,7 @@ def process_button_presses(button_presses:str) -> int:
         raise Exception(f"Button [{button}] could not be processed.")
 
     return result
+
+def generate_button_sequences(buttons:list[str]) -> Generator[str]:
+    for permutation in itertools.permutations(buttons):
+        yield "".join(permutation)
