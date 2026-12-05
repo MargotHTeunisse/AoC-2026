@@ -19,10 +19,13 @@ class TestDay5:
 
         assert result == expected
 
-    def test_can_generate_button_sequences(self):
+    def test_can_generate_max_three_button_combinations(self):
         buttons = ["[A]", "[B]"]
 
         sequences = {button_presses 
-                     for button_presses in day5.generate_button_sequences(buttons)}
+                     for button_presses in day5.generate_max_three_button_combinations(buttons)}
 
-        assert sequences  == {"[A][B]",  "[B][A]"}
+        assert sequences  == {"", "[A]", "[B]",
+                              "[A][A]", "[A][B]", "[B][A]", "[B][B]",
+                              "[A][A][A]",  "[A][A][B]", "[A][B][A]", "[B][A][A]",
+                              "[A][B][B]", "[B][A][B]", "[B][B][A]", "[B][B][B]"}

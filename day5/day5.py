@@ -41,6 +41,7 @@ def process_button_presses(button_presses:str) -> int:
 
     return result
 
-def generate_button_sequences(buttons:list[str]) -> Generator[str]:
-    for permutation in itertools.permutations(buttons):
-        yield "".join(permutation)
+def generate_max_three_button_combinations(buttons:list[str]) -> Generator[str]:
+    for num_presses in range(4):
+        for combination in itertools.product(buttons, repeat=num_presses):
+            yield "".join(combination)
