@@ -57,7 +57,17 @@ def find_possible_results_max_three(buttons:str):
             for button_presses in generate_max_three_button_combinations(buttons.split())}
 
 def find_possible_results(buttons:str):
-    pass
+    queue = {0}
+    visited = set()
+    while len(queue) > 0:
+        current = queue.pop()
+        for button in buttons.split():
+            result = process_button_presses(f"[{current}]"+button)
+            if not result in visited:
+                queue.add(result)
+        visited.add(current)
+    return visited
+
 
 def main():
     file = open("day5/data/input.txt")
