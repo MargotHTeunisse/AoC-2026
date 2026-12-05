@@ -52,9 +52,12 @@ def generate_max_three_button_combinations(buttons:list[str]) -> Generator[str]:
         for combination in itertools.product(buttons, repeat=num_presses):
             yield "".join(combination)
 
-def find_possible_results(buttons:str):
+def find_possible_results_max_three(buttons:str):
     return  {process_button_presses(button_presses)
             for button_presses in generate_max_three_button_combinations(buttons.split())}
+
+def find_possible_results(buttons:str):
+    pass
 
 def main():
     file = open("day5/data/input.txt")

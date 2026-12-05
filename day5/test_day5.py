@@ -35,12 +35,19 @@ class TestDay5:
                               "[A][A][A]",  "[A][A][B]", "[A][B][A]", "[B][A][A]",
                               "[A][B][B]", "[B][A][B]", "[B][B][A]", "[B][B][B]"}
 
-    def test_finds_possible_results(self):
+    def test_finds_possible_results_for_max_three_buttons(self):
         buttons = "[9] [*9] [/2] [1->9] [oct] [bksp]"
 
-        possible_results = day5.find_possible_results(buttons)
+        possible_results = day5.find_possible_results_max_three(buttons)
 
         assert possible_results == {0, 1, 2, 4, 5, 8, 9, 11, 13, 36, 40,
                                     49, 81, 89, 99, 119, 121, 143,
                                     729, 819, 891, 999}
+
+    def test_find_possible_results_for_arbitrary_buttons(self):
+        buttons = "[9] [*9] [/2] [1->9] [oct] [bksp]"
+
+        possible_results = day5.find_possible_results(buttons)
+
+        assert sum(possible_results) == 35332647
 
