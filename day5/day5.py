@@ -6,7 +6,7 @@ from typing import Generator
 
 def process_button_presses(button_presses:str) -> int:
     pattern = re.compile("\[([^\]]*)\]")
-    replace_pattern = re.compile("(\d) -> (\d)")
+    replace_pattern = re.compile("(\d)->(\d)")
 
     result = 0
     for match in pattern.finditer(button_presses):
