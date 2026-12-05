@@ -14,11 +14,14 @@ def process_button_presses(button_presses:str) -> int:
         button = match.groups()[0]
 
         if button.isdigit():
-            result = int(str(result) + button)
+            if len(str(result)) < 4:
+                result = int(str(result) + button)
             continue
 
         if button.startswith('*'):
-            result *= int(button[1:])
+            new_result = result*int(button[1:])
+            if len(str(new_result)) < 5:
+                result = new_result
             continue
 
         if button.startswith('/'):
@@ -35,7 +38,9 @@ def process_button_presses(button_presses:str) -> int:
             continue
 
         if button == "oct":
-            result = int(np.base_repr(result, 8))
+            new_result = int(np.base_repr(result, 8))
+            if len(str(new_result)) < 5:
+                result = new_result
             continue
 
         raise Exception(f"Button [{button}] could not be processed.")

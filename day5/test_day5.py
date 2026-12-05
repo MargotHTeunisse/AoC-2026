@@ -15,6 +15,9 @@ class TestDay5:
         ("[bksp]", 0),
         ("[51][bksp]", 5),
         ("[2][bksp]", 0),
+        ("[8192][*2]", 8192),
+        ("[9999][9]", 9999),
+        ("[4096][oct]", 4096)
     ])
     def test_can_process_button_presses(self, button_presses:str, expected:int):
         result: int = day5.process_button_presses(button_presses)
