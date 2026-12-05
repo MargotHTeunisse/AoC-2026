@@ -74,8 +74,9 @@ def main():
     buttons = file.readline().strip("\n")
     file.close()
 
+    print(f"(Part 1) Sum of possible results for max. 3 presses: {sum(find_possible_results_max_three(buttons))}")
 
-    print(f"(Part 1) Sum of all possible results: {sum(find_possible_results(buttons))}")
+    print(f"(Part 2) Sum of possible results for arbitrary presses: {sum(find_possible_results(buttons))}")
 
 if __name__ == "__main__":
     sys.exit(main())
