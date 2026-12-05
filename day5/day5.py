@@ -1,19 +1,20 @@
 import re
 import numpy as np
 import itertools
+import sys
 
 from typing import Generator
 
 def process_button_presses(button_presses:str) -> int:
-    pattern = re.compile("\[([^\]]*)\]")
-    replace_pattern = re.compile("(\d)->(\d)")
+    pattern = re.compile("\\[([^\\]]*)\\]")
+    replace_pattern = re.compile("(\\d)->(\\d)")
 
     result = 0
     for match in pattern.finditer(button_presses):
         button = match.groups()[0]
 
         if button.isdigit():
-            result += int(button)
+            result = int(str(result) + button)
             continue
 
         if button.startswith('*'):
@@ -45,3 +46,18 @@ def generate_max_three_button_combinations(buttons:list[str]) -> Generator[str]:
     for num_presses in range(4):
         for combination in itertools.product(buttons, repeat=num_presses):
             yield "".join(combination)
+
+def find_possible_results(buttons:str):
+    return  {process_button_presses(button_presses)
+            for button_presses in generate_max_three_button_combinations(buttons.split())}
+
+def main():
+    file = open("day5/data/input.txt")
+    buttons = file.readline().strip("\n")
+    file.close()
+
+
+    print(f"(Part 1) Sum of all possible results: {sum(find_possible_results(buttons))}")
+
+if __name__ == "__main__":
+    sys.exit(main())

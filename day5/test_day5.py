@@ -6,13 +6,15 @@ class TestDay5:
     @pytest.mark.parametrize("button_presses, expected", [
         ("", 0),
         ("[5]", 5),
+        ("[5][5]", 55),
         ("[2][*5]", 10),
         ("[10][/2]", 5),
         ("[123][oct]", 173),
         ("[173][oct]", 255),
         ("[101][1->8]", 808),
         ("[bksp]", 0),
-        ("[51] [bksp]", 5)
+        ("[51][bksp]", 5),
+        ("[2][bksp]", 0),
     ])
     def test_can_process_button_presses(self, button_presses:str, expected:int):
         result: int = day5.process_button_presses(button_presses)
@@ -29,3 +31,13 @@ class TestDay5:
                               "[A][A]", "[A][B]", "[B][A]", "[B][B]",
                               "[A][A][A]",  "[A][A][B]", "[A][B][A]", "[B][A][A]",
                               "[A][B][B]", "[B][A][B]", "[B][B][A]", "[B][B][B]"}
+
+    def test_finds_possible_results(self):
+        buttons = "[9] [*9] [/2] [1->9] [oct] [bksp]"
+
+        possible_results = day5.find_possible_results(buttons)
+
+        assert possible_results == {0, 1, 2, 4, 5, 8, 9, 11, 13, 36, 40,
+                                    49, 81, 89, 99, 119, 121, 143,
+                                    729, 819, 891, 999}
+
