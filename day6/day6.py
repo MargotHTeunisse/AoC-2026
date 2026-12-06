@@ -1,4 +1,7 @@
 import sys
+import numpy as np
+
+Coordinate = tuple[int, int]
 
 def read_lights_data(filename:str) -> dict[int, tuple[int]]:
     lights = {}
@@ -52,6 +55,27 @@ def find_center_light(lights_data:dict[int, tuple[int]]) -> int:
         return light
 
     raise Exception("No center light could be found.")
+
+def draw_radius_around_center(center:Coordinate, radius:int) -> set[Coordinate]:
+    coordinates = {(center[0]+x, center[1]+radius-x) for x in range(radius+1)}
+    coordinates |= {(center[0]-x, center[1]-radius+x) for x in range(radius+1)}
+    return coordinates
+
+def trilaterate(lights_data:dict[int, tuple[int]], target:int, 
+                coord1:Coordinate,
+                coord2:Coordinate,
+                coord3:Coordinate):
+    distances_from_target = find_distances_from_light(lights_data, target)
+
+    # Find intersection between the three 'circles'; this should be a point.
+    possible_coordinates = draw_radius_around_center(coord1, distances_from_target[1])
+    possible_coordinates &= draw_radius_around_center(coord2, distances_from_target[2])
+    possible_coordinates &= draw_radius_around_center(coord3, distances_from_target[3])
+
+    if len(possible_coordinates) > 1:
+        raise Exception("Could not narrow down position to a single coordinate.")
+
+    return possible_coordinates.pop()
 
 def main():
     lights_data = read_lights_data("day6/data/input.txt")

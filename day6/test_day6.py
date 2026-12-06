@@ -36,3 +36,10 @@ class TestDay6:
         center_light = day6.find_center_light(lights_data)
 
         assert center_light == 6
+
+    def test_can_trilaterate_distance(self):
+        lights_data = day6.read_lights_data("day6/data/test_data.txt")
+
+        trilaterated_position = day6.trilaterate(lights_data, 7, (11, 20), (10, 22), (12, 20))
+
+        assert trilaterated_position == (12, 22)
