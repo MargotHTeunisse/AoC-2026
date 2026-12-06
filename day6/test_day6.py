@@ -1,10 +1,19 @@
 import day6
 
+import pytest
+
 class TestDay6:
     def test_can_read_lights_data(self):
         lights_data = day6.read_lights_data("day6/data/test_data.txt")
 
         assert lights_data == {7:(8,), 6:(9, 8), 1:(4, 6), 5:(7, 6, 2), 9:(2, 4), 3:(1,), 8:(3,)}
+
+    def test_can_find_distances_from_light(self):
+        lights_data = day6.read_lights_data("day6/data/test_data.txt")
+
+        distances = day6.find_distances_from_light(lights_data, 4)
+
+        assert distances == {4:0, 9:1, 2:2, 1:1, 6:2, 5:3, 3:2, 8:3, 7:4}
 
     def test_can_find_center_light(self):
         lights_data = day6.read_lights_data("day6/data/test_data.txt")
