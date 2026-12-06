@@ -1,3 +1,5 @@
+import sys
+
 def read_lights_data(filename:str) -> dict[int, tuple[int]]:
     lights = {}
     with open(filename) as file:
@@ -50,5 +52,13 @@ def find_center_light(lights_data:dict[int, tuple[int]]) -> int:
         return light
 
     raise Exception("No center light could be found.")
+
+def main():
+    lights_data = read_lights_data("day6/data/input.txt")
+
+    print(f"(Part 1) The center light is {find_center_light(lights_data)}.")
+
+if __name__ == "__main__":
+    sys.exit(main())
         
     
