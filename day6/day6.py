@@ -37,5 +37,18 @@ def find_corners(lights_data:dict[int, tuple[int]]):
         num_edges[target] += 1
     return {light for light in num_edges if num_edges[light] == 2}
 
-def find_center_lights(lights_data:dict[int, tuple[int]]) -> int:
-    pass
+def find_center_light(lights_data:dict[int, tuple[int]]) -> int:
+    distances_from_corners = [find_distances_from_light(lights_data, corner)
+                              for corner in find_corners(lights_data)]
+    for light in distances_from_corners[0]:
+        if distances_from_corners[0][light] != distances_from_corners[1][light]:
+            continue
+        if distances_from_corners[0][light] != distances_from_corners[2][light]:
+            continue
+        if distances_from_corners[0][light] != distances_from_corners[3][light]:
+            continue
+        return light
+
+    raise Exception("No center light could be found.")
+        
+    
