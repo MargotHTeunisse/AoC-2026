@@ -23,6 +23,13 @@ class TestDay6:
 
         assert distances == {4:0, 9:1, 2:2, 1:1, 6:2, 5:3, 3:2, 8:3, 7:4}
 
+    def test_can_find_corners(self):
+        lights_data = day6.read_lights_data("day6/data/test_data.txt")
+
+        corners = day6.find_corners(lights_data)
+
+        assert corners == {4, 2, 3, 7}
+
     def test_can_find_center_light(self):
         lights_data = day6.read_lights_data("day6/data/test_data.txt")
 

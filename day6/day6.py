@@ -25,5 +25,17 @@ def find_distances_from_light(lights_data:dict[int, tuple[int]], source:int):
         queue = new_queue
     return distances
 
+def find_corners(lights_data:dict[int, tuple[int]]):
+    num_edges = {light:len(lights_data[light]) for light in lights_data}
+    edges = convert_to_edges(lights_data)
+    for (source, target) in edges:
+        if target in lights_data:
+            if (target, source) in lights_data[target]:
+                continue
+        if target not in num_edges:
+            num_edges[target] = 0
+        num_edges[target] += 1
+    return {light for light in num_edges if num_edges[light] == 2}
+
 def find_center_lights(lights_data:dict[int, tuple[int]]) -> int:
     pass
