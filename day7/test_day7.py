@@ -27,6 +27,14 @@ class TestDay7:
 
         assert "G is +0,-0 from H" not in instructions
 
+    def test_instructions_are_not_altered_after_finding_coordinate(self):
+        instructions = day7.read_instructions("day7/data/test_data.txt")
+        expected_number_of_instructions = len(instructions)
+
+        day7.find_coordinate(instructions, "SHOVEL")
+
+        assert len(instructions) == expected_number_of_instructions
+
     @pytest.mark.parametrize("instruction,coordinate_name,expected", [
         ("A is between B and C","B", "B is twice as far from C as A"),
         ("A is -1,+1 from B","B","B is +1,-1 from A")

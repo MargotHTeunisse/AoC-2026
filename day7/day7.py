@@ -50,7 +50,8 @@ def reformulate(instruction:str, coordinate_name:str):
     raise Exception(f"No match found for instruction '{instruction}'.")
 
 def find_coordinate(instructions:list[str], coordinate_name:str) -> Coordinate:
-    instruction = locate_instruction(instructions, coordinate_name)
+    new_instructions = instructions.copy()
+    instruction = locate_instruction(new_instructions, coordinate_name)
 
     match = location_pattern.match(instruction)
     if match:
@@ -60,19 +61,19 @@ def find_coordinate(instructions:list[str], coordinate_name:str) -> Coordinate:
     match = offset_pattern.match(instruction)
     if match:
         _, x_offset, y_offset, origin = match.groups()
-        x, y = find_coordinate(instructions, origin)
+        x, y = find_coordinate(new_instructions, origin)
         return (x + int(x_offset), y + int(y_offset))
 
     match = between_pattern.match(instruction)
     if match:
-        x1, y1 = find_coordinate(instructions, match.groups()[1])
-        x2, y2 = find_coordinate(instructions, match.groups()[2])
+        x1, y1 = find_coordinate(new_instructions, match.groups()[1])
+        x2, y2 = find_coordinate(new_instructions, match.groups()[2])
         return ((x1+x2)/2, (y1+y2)/2)
 
     match = twice_as_far_pattern.match(instruction)
     if match:
-        x1, y1 = find_coordinate(instructions, match.groups()[1])
-        x2, y2 = find_coordinate(instructions, match.groups()[2])
+        x1, y1 = find_coordinate(new_instructions, match.groups()[1])
+        x2, y2 = find_coordinate(new_instructions, match.groups()[2])
         return ((x1+2*(x2-x1)), (y1+2*(y2-y1)))
 
     raise Exception(f"No match found for instruction '{instruction}'")
