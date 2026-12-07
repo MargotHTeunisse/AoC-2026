@@ -8,7 +8,7 @@ def read_instructions(filename:str):
 def locate_instruction(instructions:list[str], coordinate:str):
     pass
 
-def find_coordinate(instructions:list[str]) -> Coordinate:
+def find_coordinate(instructions:list[str], coordinate_name:str) -> Coordinate:
     pass
 
 def main():
