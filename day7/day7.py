@@ -4,8 +4,9 @@ import re
 Coordinate = tuple[int, int]
 
 location_pattern = re.compile("[^\\s]+ is at (-?\\d+),(-?\\d+)")
-offset_pattern = re.compile("[^\\s]+ is ([+-]\\d+),([+-]\\d+) from ([^\\s]+)")
-between_pattern = re.compile("[^\\s]+ is between ([^\\s]+) and ([^\\s]+)")
+offset_pattern = re.compile("([^\\s]+) is ([+-]\\d+),([+-]\\d+) from ([^\\s]+)")
+between_pattern = re.compile("([^\\s]+) is between ([^\\s]+) and ([^\\s]+)")
+twice_as_far_pattern = re.compile("([^\\s]+) is twice as far from ([^\\s]+) as ([^\\s]+)")
 
 def read_instructions(filename:str) -> list[str]:
     return [line.strip("\n") for line in open(filename)]
@@ -14,6 +15,36 @@ def locate_instruction(instructions:list[str], coordinate:str):
     for line in instructions:
         if line.startswith(coordinate):
             return line
+
+def reformulate(instruction:str, coordinate_name:str):
+    if location_pattern.match(instruction):
+        if instruction.startswith(coordinate_name):
+            return instruction
+        return
+
+    if offset_pattern.match(instruction):
+        match = offset_pattern.search(instruction)
+        groups = match.groups()
+        if groups[0] == coordinate_name:
+            return instruction
+        if groups[3] == coordinate_name:
+            reversed_x_offset = ('+' if groups[1][0] == '-' else '-') + groups[1][1:]
+            reversed_y_offset = ('-' if groups[2][0] == '-' else '-') + groups[2][1:]
+            return f"{groups[3]} is {reversed_x_offset},{reversed_y_offset} from {groups[0]}"
+        return
+
+    if between_pattern.match(instruction):
+        match = between_pattern.search(instruction)
+        groups = match.groups()
+        if groups[0] == coordinate_name:
+            return instruction
+        if groups[1] == coordinate_name:
+            return f"{coordinate_name} is twice as far from {groups[2]} as {groups[0]}"
+        if groups[2] == coordinate_name:
+            return f"{coordinate_name} is twice as far from {groups[1]} as {groups[0]}"
+        return
+
+    raise Exception(f"No match found for instruction '{instruction}'.")
 
 def find_coordinate(instructions:list[str], coordinate_name:str) -> Coordinate:
     instruction = locate_instruction(instructions, coordinate_name)

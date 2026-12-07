@@ -16,6 +16,17 @@ class TestDay7:
 
         assert instruction == "A is at 10606,13707"
 
+    @pytest.mark.parametrize("instruction,coordinate_name,expected", [
+        ("A is between B and C","B", "B is twice as far from C as A"),
+        ("A is -1,+1 from B","B","B is +1,-1 from A")
+    ])
+    def test_can_reformulate_instruction_for_different_coordinate(self, instruction:str, 
+                                                                  coordinate_name:str,
+                                                                  expected:str):
+        reformulated_instruction:str = day7.reformulate(instruction, coordinate_name)
+
+        assert reformulated_instruction == expected
+        
     @pytest.mark.parametrize("coordinate_name,expected", [
         ("A", (10606,13707)),
         ("SHOVEL", (10185,13797))
