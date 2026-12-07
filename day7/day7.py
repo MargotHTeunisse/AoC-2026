@@ -19,14 +19,14 @@ def locate_instruction(instructions:list[str], coordinate_name:str):
             return reformulated_instruction
 
 def reformulate(instruction:str, coordinate_name:str):
-    if location_pattern.match(instruction):
-        match = location_pattern.search(instruction)
+    match = location_pattern.match(instruction)
+    if match:
         if match.groups()[0] == coordinate_name:
             return instruction
         return
 
-    if offset_pattern.match(instruction):
-        match = offset_pattern.search(instruction)
+    match = offset_pattern.match(instruction)
+    if match:
         groups = match.groups()
         if groups[0] == coordinate_name:
             return instruction
@@ -36,8 +36,8 @@ def reformulate(instruction:str, coordinate_name:str):
             return f"{groups[3]} is {reversed_x_offset},{reversed_y_offset} from {groups[0]}"
         return
 
-    if between_pattern.match(instruction):
-        match = between_pattern.search(instruction)
+    match = between_pattern.match(instruction)
+    if match:
         groups = match.groups()
         if groups[0] == coordinate_name:
             return instruction
@@ -52,25 +52,25 @@ def reformulate(instruction:str, coordinate_name:str):
 def find_coordinate(instructions:list[str], coordinate_name:str) -> Coordinate:
     instruction = locate_instruction(instructions, coordinate_name)
 
-    if location_pattern.match(instruction):
-        match = location_pattern.search(instruction)
+    match = location_pattern.match(instruction)
+    if match:
         _, x, y = match.groups()
         return (int(x), int(y))
 
-    if offset_pattern.match(instruction):
-        match = offset_pattern.search(instruction)
+    match = offset_pattern.match(instruction)
+    if match:
         _, x_offset, y_offset, origin = match.groups()
         x, y = find_coordinate(instructions, origin)
         return (x + int(x_offset), y + int(y_offset))
 
-    if between_pattern.match(instruction):
-        match = between_pattern.search(instruction)
+    match = between_pattern.match(instruction)
+    if match:
         x1, y1 = find_coordinate(instructions, match.groups()[1])
         x2, y2 = find_coordinate(instructions, match.groups()[2])
         return ((x1+x2)/2, (y1+y2)/2)
 
-    if twice_as_far_pattern.match(instruction):
-        match = twice_as_far_pattern.search(instruction)
+    match = twice_as_far_pattern.match(instruction)
+    if match:
         x1, y1 = find_coordinate(instructions, match.groups()[1])
         x2, y2 = find_coordinate(instructions, match.groups()[2])
         return ((x1+2*(x2-x1)), (y1+2*(y2-y1)))
