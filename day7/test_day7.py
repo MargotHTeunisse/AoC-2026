@@ -9,12 +9,16 @@ class TestDay7:
         assert instructions == ["A is at 10606,13707",
                             "SHOVEL is +17,-161 from A"]
 
-    def test_can_locate_instruction_for_coordinate(self):
+    @pytest.mark.parametrize("coordinate_name,expected", [
+                             ("A", "A is at 10606,13707"),
+                             ("H", "H is -0,+0 from G")
+                             ])
+    def test_can_locate_instruction_for_coordinate(self, coordinate_name:str, expected:str):
         instructions = day7.read_instructions("day7/data/test_data.txt")
 
-        instruction:str = day7.locate_instruction(instructions, "A")
+        instruction:str = day7.locate_instruction(instructions, coordinate_name)
 
-        assert instruction == "A is at 10606,13707"
+        assert instruction == expected
 
     @pytest.mark.parametrize("instruction,coordinate_name,expected", [
         ("A is between B and C","B", "B is twice as far from C as A"),
@@ -26,7 +30,7 @@ class TestDay7:
         reformulated_instruction:str = day7.reformulate(instruction, coordinate_name)
 
         assert reformulated_instruction == expected
-        
+
     @pytest.mark.parametrize("coordinate_name,expected", [
         ("A", (10606,13707)),
         ("SHOVEL", (10185,13797))
