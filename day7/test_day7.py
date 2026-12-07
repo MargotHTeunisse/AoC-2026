@@ -20,6 +20,13 @@ class TestDay7:
 
         assert instruction == expected
 
+    def test_instruction_is_removed_after_locating(self):
+        instructions = day7.read_instructions("day7/data/test_data.txt")
+
+        day7.locate_instruction(instructions, "H")
+
+        assert "G is +0,-0 from H" not in instructions
+
     @pytest.mark.parametrize("instruction,coordinate_name,expected", [
         ("A is between B and C","B", "B is twice as far from C as A"),
         ("A is -1,+1 from B","B","B is +1,-1 from A")

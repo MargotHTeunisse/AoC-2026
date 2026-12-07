@@ -15,6 +15,7 @@ def locate_instruction(instructions:list[str], coordinate_name:str):
     for line in instructions:
         reformulated_instruction = reformulate(line, coordinate_name)
         if reformulated_instruction != None:
+            instructions.remove(line)
             return reformulated_instruction
 
 def reformulate(instruction:str, coordinate_name:str):
