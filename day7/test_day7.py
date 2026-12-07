@@ -1,5 +1,7 @@
 import day7
 
+import pytest
+
 class TestDay7:
     def test_can_read_instructions(self):
         instructions = day7.read_instructions("day7/data/stub.txt")
@@ -14,9 +16,13 @@ class TestDay7:
 
         assert instruction == "A is at 10606,13707"
 
-    def test_can_find_shovel(self):
+    @pytest.mark.parametrize("coordinate_name,expected", [
+        ("A", (10606,13707)),
+        ("SHOVEL", (10185,13797))
+    ])
+    def test_can_find_coordinate(self, coordinate_name:str, expected:day7.Coordinate):
         instructions = day7.read_instructions("day7/data/test_data.txt")
 
-        shovel_location: day7.Coordinate = day7.find_coordinate(instructions, "SHOVEL")
+        location: day7.Coordinate = day7.find_coordinate(instructions, coordinate_name)
 
-        assert shovel_location == (10185,13797)
+        assert location == expected
