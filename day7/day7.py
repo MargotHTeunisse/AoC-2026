@@ -2,8 +2,8 @@ import sys
 
 Coordinate = tuple[int, int]
 
-def read_instructions(filename:str):
-    pass
+def read_instructions(filename:str) -> list[str]:
+    return [line.strip("\n") for line in open(filename)]
 
 def locate_instruction(instructions:list[str], coordinate:str):
     pass

@@ -1,0 +1,2 @@
+A is at 10606,13707
+SHOVEL is +17,-161 from A
