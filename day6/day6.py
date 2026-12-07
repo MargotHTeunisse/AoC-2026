@@ -1,5 +1,6 @@
 import sys
 import numpy as np
+from matplotlib import pyplot as plt
 
 Coordinate = tuple[int, int]
 
@@ -58,19 +59,31 @@ def find_center_light(lights_data:dict[int, tuple[int]]) -> int:
 
 def draw_radius_around_center(center:Coordinate, radius:int) -> set[Coordinate]:
     coordinates = {(center[0]+x, center[1]+radius-x) for x in range(radius+1)}
-    coordinates |= {(center[0]-x, center[1]-radius+x) for x in range(radius+1)}
+    coordinates |= {(center[0]+x, center[1]-radius+x) for x in range(radius+1)}
+    coordinates |= {(center[0]+x, center[1]-radius-x) for x in range(-radius, 0)}
+    coordinates |= {(center[0]+x, center[1]+radius+x) for x in range(-radius, 0)}
     return coordinates
 
 def trilaterate(lights_data:dict[int, tuple[int]], target:int, 
                 coord1:Coordinate,
                 coord2:Coordinate,
-                coord3:Coordinate):
+                coord3:Coordinate,
+                visualize=False):
     distances_from_target = find_distances_from_light(lights_data, target)
 
     # Find intersection between the three 'circles'; this should be a point.
-    possible_coordinates = draw_radius_around_center(coord1, distances_from_target[1])
-    possible_coordinates &= draw_radius_around_center(coord2, distances_from_target[2])
-    possible_coordinates &= draw_radius_around_center(coord3, distances_from_target[3])
+    first_radius = draw_radius_around_center(coord1, distances_from_target[1])
+    second_radius = draw_radius_around_center(coord2, distances_from_target[2])
+    third_radius = draw_radius_around_center(coord3, distances_from_target[3])
+
+    if visualize:
+        plt.scatter(*np.array([coord1]+list(first_radius)).transpose())
+        plt.scatter(*np.array([coord2]+list(second_radius)).transpose())
+        plt.scatter(*np.array([coord3]+list(third_radius)).transpose())
+        plt.title("Trilateration (Day 6, part 2)")
+        plt.show()
+
+    possible_coordinates = (first_radius & second_radius) & third_radius
 
     if len(possible_coordinates) > 1:
         raise Exception("Could not narrow down position to a single coordinate.")
@@ -81,6 +94,9 @@ def main():
     lights_data = read_lights_data("day6/data/input.txt")
 
     print(f"(Part 1) The center light is {find_center_light(lights_data)}.")
+
+    print(f"(Part 2) The coordinate of light 2026 is {trilaterate(lights_data, 2026, 
+                                (47, 30), (29, 59), (56, 35), visualize=True)}.")
 
 if __name__ == "__main__":
     sys.exit(main())

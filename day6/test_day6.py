@@ -37,6 +37,11 @@ class TestDay6:
 
         assert center_light == 6
 
+    def test_can_draw_radius(self):
+        coordinates = day6.draw_radius_around_center((0, 0), 2)
+        
+        assert coordinates == {(2, 0), (1, 1), (0, 2), (-1, 1), (-2, 0), (-1, -1), (0, -2), (1, -1)}
+
     def test_can_trilaterate_distance(self):
         lights_data = day6.read_lights_data("day6/data/test_data.txt")
 

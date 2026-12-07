@@ -5,6 +5,7 @@ description = "My solutions for Advent of Code 2026, using a TDD approach in Pyt
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "matplotlib>=3.11.2",
     "numpy>=2.5.5",
     "pytest>=9.2.0",
 ]
