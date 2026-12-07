@@ -50,6 +50,7 @@ def reformulate(instruction:str, coordinate_name:str):
 
 def find_coordinate(instructions:list[str], coordinate_name:str) -> Coordinate:
     for index, instruction in locate_instructions(instructions, coordinate_name):
+        print(instruction)
         new_instructions = instructions.copy()
         new_instructions.pop(index)
 
@@ -63,27 +64,30 @@ def find_coordinate(instructions:list[str], coordinate_name:str) -> Coordinate:
             _, x_offset, y_offset, origin = match.groups()
             try:
                 x, y = find_coordinate(new_instructions, origin)
-            except: 
+                return (x + int(x_offset), y + int(y_offset))
+            except Exception as e:
+                print(e)
                 continue
-            return (x + int(x_offset), y + int(y_offset))
 
         match = between_pattern.match(instruction)
         if match:
             try:
                 x1, y1 = find_coordinate(new_instructions, match.groups()[1])
                 x2, y2 = find_coordinate(new_instructions, match.groups()[2])
-            except:
+                return ((x1+x2)/2, (y1+y2)/2)
+            except Exception as e:
+                print(e)
                 continue
-            return ((x1+x2)/2, (y1+y2)/2)
 
         match = twice_as_far_pattern.match(instruction)
         if match:
             try:
                 x1, y1 = find_coordinate(new_instructions, match.groups()[1])
                 x2, y2 = find_coordinate(new_instructions, match.groups()[2])
-            except:
+                return ((x1+2*(x2-x1)), (y1+2*(y2-y1)))
+            except Exception as e:
+                print(e)
                 continue
-            return ((x1+2*(x2-x1)), (y1+2*(y2-y1)))
 
     raise Exception(f"No location found for coordinate {coordinate_name}.")
 
@@ -91,6 +95,8 @@ def main():
     instructions = read_instructions("day7/data/input.txt")
 
     print(f"(Part 1) The shovel is at {find_coordinate(instructions, "SHOVEL")}.")
+
+    print(f"(Part 2) The coordinate of X is {find_coordinate(instructions, "X")}.")
 
 if __name__ == "__main__":
     sys.exit(main())
