@@ -48,3 +48,10 @@ class TestDay7:
         location: day7.Coordinate = day7.find_coordinate(instructions, coordinate_name)
 
         assert location == expected
+
+    def test_can_find_coordinate_with_reformulating(self):
+        instructions = day7.read_instructions("day7/data/test_twice_as_far.txt")
+
+        location:day7.Coordinate = day7.find_coordinate(instructions, "C")
+
+        assert location == (-1, -1)

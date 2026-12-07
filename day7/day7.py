@@ -58,15 +58,21 @@ def find_coordinate(instructions:list[str], coordinate_name:str) -> Coordinate:
 
     if offset_pattern.match(instruction):
         match = offset_pattern.search(instruction)
-        x_offset, y_offset, origin = match.groups()
+        _, x_offset, y_offset, origin = match.groups()
         x, y = find_coordinate(instructions, origin)
         return (x + int(x_offset), y + int(y_offset))
 
     if between_pattern.match(instruction):
         match = between_pattern.search(instruction)
-        x1, y1 = find_coordinate(instructions, match.groups()[0])
-        x2, y2 = find_coordinate(instructions, match.groups()[1])
+        x1, y1 = find_coordinate(instructions, match.groups()[1])
+        x2, y2 = find_coordinate(instructions, match.groups()[2])
         return ((x1+x2)/2, (y1+y2)/2)
+
+    if twice_as_far_pattern.match(instruction):
+        match = twice_as_far_pattern.search(instruction)
+        x1, y1 = find_coordinate(instructions, match.groups()[1])
+        x2, y2 = find_coordinate(instructions, match.groups()[2])
+        return ((x1+2*(x2-x1)), (y1+2*(y2-y1)))
 
     raise Exception(f"No match found for instruction '{instruction}'")
 
