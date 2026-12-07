@@ -3,7 +3,7 @@ import re
 
 Coordinate = tuple[int, int]
 
-location_pattern = re.compile("[^\\s]+ is at (-?\\d+),(-?\\d+)")
+location_pattern = re.compile("([^\\s]+) is at (-?\\d+),(-?\\d+)")
 offset_pattern = re.compile("([^\\s]+) is ([+-]\\d+),([+-]\\d+) from ([^\\s]+)")
 between_pattern = re.compile("([^\\s]+) is between ([^\\s]+) and ([^\\s]+)")
 twice_as_far_pattern = re.compile("([^\\s]+) is twice as far from ([^\\s]+) as ([^\\s]+)")
@@ -20,7 +20,8 @@ def locate_instruction(instructions:list[str], coordinate_name:str):
 
 def reformulate(instruction:str, coordinate_name:str):
     if location_pattern.match(instruction):
-        if instruction.startswith(coordinate_name):
+        match = location_pattern.search(instruction)
+        if match.groups()[0] == coordinate_name:
             return instruction
         return
 
@@ -53,7 +54,7 @@ def find_coordinate(instructions:list[str], coordinate_name:str) -> Coordinate:
 
     if location_pattern.match(instruction):
         match = location_pattern.search(instruction)
-        x, y = match.groups()
+        _, x, y = match.groups()
         return (int(x), int(y))
 
     if offset_pattern.match(instruction):
@@ -77,7 +78,9 @@ def find_coordinate(instructions:list[str], coordinate_name:str) -> Coordinate:
     raise Exception(f"No match found for instruction '{instruction}'")
 
 def main():
-    pass
+    instructions = read_instructions("day7/data/input.txt")
+
+    print(f"(Part 1) The shovel is at {find_coordinate(instructions, "SHOVEL")}.")
 
 if __name__ == "__main__":
     sys.exit(main())
