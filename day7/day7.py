@@ -11,12 +11,11 @@ twice_as_far_pattern = re.compile("([^\\s]+) is twice as far from ([^\\s]+) as (
 def read_instructions(filename:str) -> list[str]:
     return [line.strip("\n") for line in open(filename)]
 
-def locate_instruction(instructions:list[str], coordinate_name:str):
-    for line in instructions:
+def locate_instructions(instructions:list[str], coordinate_name:str):
+    for index, line in enumerate(instructions):
         reformulated_instruction = reformulate(line, coordinate_name)
         if reformulated_instruction != None:
-            instructions.remove(line)
-            return reformulated_instruction
+            yield index, reformulated_instruction
 
 def reformulate(instruction:str, coordinate_name:str):
     match = location_pattern.match(instruction)
@@ -50,8 +49,9 @@ def reformulate(instruction:str, coordinate_name:str):
     raise Exception(f"No match found for instruction '{instruction}'.")
 
 def find_coordinate(instructions:list[str], coordinate_name:str) -> Coordinate:
+    index, instruction = next(locate_instructions(instructions, coordinate_name))
     new_instructions = instructions.copy()
-    instruction = locate_instruction(new_instructions, coordinate_name)
+    new_instructions.pop(index)
 
     match = location_pattern.match(instruction)
     if match:

@@ -10,22 +10,33 @@ class TestDay7:
                             "SHOVEL is +17,-161 from A"]
 
     @pytest.mark.parametrize("coordinate_name,expected", [
+                             ("A", 0),
+                             ("H", 4)
+                             ])
+    def test_can_locate_instruction_index_for_coordinate(self, coordinate_name:str, expected:int):
+        instructions = day7.read_instructions("day7/data/test_data.txt")
+
+        index, _ = next(day7.locate_instructions(instructions, coordinate_name))
+
+        assert index == expected
+
+    @pytest.mark.parametrize("coordinate_name,expected", [
                              ("A", "A is at 10606,13707"),
                              ("H", "H is -0,+0 from G")
                              ])
-    def test_can_locate_instruction_for_coordinate(self, coordinate_name:str, expected:str):
+    def test_can_locate_instruction_for_coordinate(self, coordinate_name:str, expected:int):
         instructions = day7.read_instructions("day7/data/test_data.txt")
 
-        instruction:str = day7.locate_instruction(instructions, coordinate_name)
+        _, instruction = next(day7.locate_instructions(instructions, coordinate_name))
 
         assert instruction == expected
 
-    def test_instruction_is_removed_after_locating(self):
+    def test_instruction_is_not_removed_after_locating(self):
         instructions = day7.read_instructions("day7/data/test_data.txt")
 
-        day7.locate_instruction(instructions, "H")
+        day7.locate_instructions(instructions, "H")
 
-        assert "G is +0,-0 from H" not in instructions
+        assert "G is +0,-0 from H" in instructions
 
     def test_instructions_are_not_altered_after_finding_coordinate(self):
         instructions = day7.read_instructions("day7/data/test_data.txt")
