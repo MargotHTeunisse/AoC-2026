@@ -74,3 +74,10 @@ class TestDay7:
         location:day7.Coordinate = day7.find_coordinate(instructions, "C")
 
         assert location == (-1, -1)
+
+    def test_can_find_alternative_route_if_dead_end_is_reached(self):
+        instructions = day7.read_instructions("day7/data/test_dead_end.txt")
+
+        location:day7.Coordinate = day7.find_coordinate(instructions, "X")
+
+        assert location == (0, 0)

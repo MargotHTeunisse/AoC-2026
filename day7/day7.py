@@ -49,34 +49,43 @@ def reformulate(instruction:str, coordinate_name:str):
     raise Exception(f"No match found for instruction '{instruction}'.")
 
 def find_coordinate(instructions:list[str], coordinate_name:str) -> Coordinate:
-    index, instruction = next(locate_instructions(instructions, coordinate_name))
-    new_instructions = instructions.copy()
-    new_instructions.pop(index)
+    for index, instruction in locate_instructions(instructions, coordinate_name):
+        new_instructions = instructions.copy()
+        new_instructions.pop(index)
 
-    match = location_pattern.match(instruction)
-    if match:
-        _, x, y = match.groups()
-        return (int(x), int(y))
+        match = location_pattern.match(instruction)
+        if match:
+            _, x, y = match.groups()
+            return (int(x), int(y))
 
-    match = offset_pattern.match(instruction)
-    if match:
-        _, x_offset, y_offset, origin = match.groups()
-        x, y = find_coordinate(new_instructions, origin)
-        return (x + int(x_offset), y + int(y_offset))
+        match = offset_pattern.match(instruction)
+        if match:
+            _, x_offset, y_offset, origin = match.groups()
+            try:
+                x, y = find_coordinate(new_instructions, origin)
+            except: 
+                continue
+            return (x + int(x_offset), y + int(y_offset))
 
-    match = between_pattern.match(instruction)
-    if match:
-        x1, y1 = find_coordinate(new_instructions, match.groups()[1])
-        x2, y2 = find_coordinate(new_instructions, match.groups()[2])
-        return ((x1+x2)/2, (y1+y2)/2)
+        match = between_pattern.match(instruction)
+        if match:
+            try:
+                x1, y1 = find_coordinate(new_instructions, match.groups()[1])
+                x2, y2 = find_coordinate(new_instructions, match.groups()[2])
+            except:
+                continue
+            return ((x1+x2)/2, (y1+y2)/2)
 
-    match = twice_as_far_pattern.match(instruction)
-    if match:
-        x1, y1 = find_coordinate(new_instructions, match.groups()[1])
-        x2, y2 = find_coordinate(new_instructions, match.groups()[2])
-        return ((x1+2*(x2-x1)), (y1+2*(y2-y1)))
+        match = twice_as_far_pattern.match(instruction)
+        if match:
+            try:
+                x1, y1 = find_coordinate(new_instructions, match.groups()[1])
+                x2, y2 = find_coordinate(new_instructions, match.groups()[2])
+            except:
+                continue
+            return ((x1+2*(x2-x1)), (y1+2*(y2-y1)))
 
-    raise Exception(f"No match found for instruction '{instruction}'")
+    raise Exception(f"No location found for coordinate {coordinate_name}.")
 
 def main():
     instructions = read_instructions("day7/data/input.txt")
