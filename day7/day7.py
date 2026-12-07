@@ -1,5 +1,6 @@
 import sys
 import re
+import numpy as np
 
 Coordinate = tuple[int, int]
 
@@ -48,11 +49,12 @@ def reformulate(instruction:str, coordinate_name:str):
 
     raise Exception(f"No match found for instruction '{instruction}'.")
 
-def find_coordinate(instructions:list[str], coordinate_name:str) -> Coordinate:
+def find_coordinate(instructions:list[str], coordinate_name:str,
+                    constraints:list[str]=[]) -> Coordinate:
     for index, instruction in locate_instructions(instructions, coordinate_name):
         print(instruction)
         new_instructions = instructions.copy()
-        new_instructions.pop(index)
+        new_constraints = constraints + [new_instructions.pop(index),]
 
         match = location_pattern.match(instruction)
         if match:
@@ -63,7 +65,7 @@ def find_coordinate(instructions:list[str], coordinate_name:str) -> Coordinate:
         if match:
             _, x_offset, y_offset, origin = match.groups()
             try:
-                x, y = find_coordinate(new_instructions, origin)
+                x, y = find_coordinate(new_instructions, origin, new_constraints)
                 return (x + int(x_offset), y + int(y_offset))
             except Exception as e:
                 print(e)
@@ -72,8 +74,8 @@ def find_coordinate(instructions:list[str], coordinate_name:str) -> Coordinate:
         match = between_pattern.match(instruction)
         if match:
             try:
-                x1, y1 = find_coordinate(new_instructions, match.groups()[1])
-                x2, y2 = find_coordinate(new_instructions, match.groups()[2])
+                x1, y1 = find_coordinate(new_instructions, match.groups()[1], new_constraints)
+                x2, y2 = find_coordinate(new_instructions, match.groups()[2], new_constraints)
                 return ((x1+x2)/2, (y1+y2)/2)
             except Exception as e:
                 print(e)
@@ -82,14 +84,58 @@ def find_coordinate(instructions:list[str], coordinate_name:str) -> Coordinate:
         match = twice_as_far_pattern.match(instruction)
         if match:
             try:
-                x1, y1 = find_coordinate(new_instructions, match.groups()[1])
-                x2, y2 = find_coordinate(new_instructions, match.groups()[2])
+                x1, y1 = find_coordinate(new_instructions, match.groups()[1], new_constraints)
+                x2, y2 = find_coordinate(new_instructions, match.groups()[2], new_constraints)
                 return ((x1+2*(x2-x1)), (y1+2*(y2-y1)))
             except Exception as e:
                 print(e)
                 continue
 
-    raise Exception(f"No location found for coordinate {coordinate_name}.")
+    # If a dead end is reached, try solving the linear equations.
+    try:
+        return solve_equations(instructions, coordinate_name)
+    except:
+        raise Exception (f"Could not resolve coordinate {coordinate_name}")
+
+def convert_to_equations(instructions:list[str]):
+    coefficients = {}
+    b = []
+    for index, instruction in enumerate(instructions):
+        match = location_pattern.match(instruction)
+        if match:
+            groups = match.groups()
+            if not groups[0] in coefficients:
+                coefficients[groups[0]] = [0]*index
+            for var in coefficients:
+                if var == groups[0]:
+                    coefficients[var].append(1,)
+                else:
+                    coefficients[var].append(0,)
+            b.append((int(groups[1]), int(groups[2])))
+
+        match = between_pattern.match(instruction)
+        if match:
+            groups = match.groups()
+            for var in groups:
+                if not var in coefficients:
+                    coefficients[var] = [0]*index
+            for var in coefficients:
+                if var == groups[0]:
+                    coefficients[var].append(2)
+                elif var == groups[1] or var == groups[2]:
+                    coefficients[var].append(-1)
+                else:
+                    coefficients[var].append(0)
+            b.append((0, 0))
+    return (coefficients, b)
+
+def solve_equations(instructions, coordinate_name):
+    coefficients, b= convert_to_equations(instructions)
+    variables = [var for var in coefficients]
+    solution = np.linalg.solve(np.array([coefficients[var] for var in coefficients]).T,
+                               np.array(b))
+    x, y = solution[variables.index(coordinate_name)]
+    return (int(x), int(y))
 
 def main():
     instructions = read_instructions("day7/data/input.txt")

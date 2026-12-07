@@ -91,6 +91,19 @@ class TestDay7:
                                         expected:day7.Coordinate):
         instructions = day7.read_instructions("day7/data/test_equations.txt")
 
+        location:day7.Coordinate = day7.solve_equations(instructions, coordinate_name)
+
+        assert location == expected
+
+    @pytest.mark.parametrize("coordinate_name,expected", [
+        ("B", (-6, 0)),
+        ("C", (6, 0)),
+        ("E", (10, 0))
+    ])
+    def test_can_find_coordinate_for_linear_equations(self, coordinate_name:str, 
+                                        expected:day7.Coordinate):
+        instructions = day7.read_instructions("day7/data/test_equations.txt")
+
         location:day7.Coordinate = day7.find_coordinate(instructions, coordinate_name)
 
         assert location == expected
