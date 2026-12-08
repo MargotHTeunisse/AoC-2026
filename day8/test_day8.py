@@ -34,7 +34,12 @@ class TestDay8:
                                                          expected:int):
         steps_needed:int = day8.steps_to_exceed_length(5, target_length)
 
-        assert steps_needed == expected         
+        assert steps_needed == expected
+
+    def test_can_find_location_of_reversed_password(self):
+        reversed_password_location = day8.find_reversed_password(5, 60, 8)
+
+        assert reversed_password_location == ((10, 1), (15, 7))
 
     def test_can_generate_password(self):
         seed = "abcde"

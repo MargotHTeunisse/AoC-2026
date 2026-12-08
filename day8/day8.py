@@ -23,6 +23,30 @@ def steps_to_exceed_length(seed_length:int, target_length:int):
     exact_answer = (roots[0] if roots[0] > 0 else roots[1])
     return int(np.ceil(exact_answer))
 
+def string_length_after_steps(seed_length:int, steps:int) -> int:
+    # Helper function for calculating string length after n steps.
+    return int(seed_length + steps*(steps+1)/2)
+
+def find_reversed_password(seed_length:int, start:int, length:int):
+    # Find the location(s) of the string(s) that the password was constructed from.
+    steps_to_exceed_start = steps_to_exceed_length(seed_length, start)
+    steps_to_exceed_end = steps_to_exceed_length(seed_length, start+length)
+
+    # For n higher than the password length,
+    # the password is constructed from max. 2 steps.
+    # The password has a 'head' from step n, and 'tail' from step n+1.
+    # The head and tail lengths should add up to the password length.
+    head_length = start - string_length_after_steps(seed_length, steps_to_exceed_start) + 1
+    tail_length = steps_to_exceed_end - (
+        string_length_after_steps(seed_length, steps_to_exceed_end)
+        - start - length) - 1
+
+    head = (steps_to_exceed_start, head_length)
+    tail = (2*steps_to_exceed_end-tail_length, tail_length)
+    return (head, tail)
+
+
+
 def generate_password(seed:str, start:int, length:int) -> str:
     extended_seed = seed
     step = 1
