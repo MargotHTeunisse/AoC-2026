@@ -1,7 +1,12 @@
 import sys
 
 def read(filename:str) -> tuple[str, int, int]:
-    pass
+    file = open(filename)
+    seed = file.readline().strip("\n").split(":")[1].lstrip(" ")
+    start = int(file.readline().strip("\n").split(":")[1])
+    length = int(file.readline().strip("\n").split(":")[1])
+    file.close()
+    return (seed, start, length)
 
 def generate_password(seed:str, start:int, length:int) -> str:
     pass
