@@ -26,8 +26,10 @@ class TestDay8:
         assert extended_seed == "cdeacbedc"
 
     @pytest.mark.parametrize("target_length,expected", [
+        (5, 0),
         (6, 1),
         (10, 3),
+        (41, 8),
         (68, 11)
     ])
     def test_can_determine_steps_needed_to_exceed_length(self, target_length:int,
@@ -41,11 +43,22 @@ class TestDay8:
 
         assert reversed_password_location == ((10, 1), (15, 7))
 
-    def test_can_generate_password(self):
+    @pytest.mark.parametrize("start,length,expected", [
+        (60,8,"dceacbed"),
+        (36,6,"accdeb")
+    ])
+    def test_can_generate_password(self, start:int, length:int, expected:str):
         seed = "abcde"
-        start = 60
+
+        password = day8.generate_password(seed, start, length)
+
+        assert password == expected
+
+    def test_can_generate_password_for_long_string(self):
+        seed = "abcde"
+        start = int(1e14+60)
         length = 8
 
         password = day8.generate_password(seed, start, length)
 
-        assert password == "dceacbed"
+        assert password == "edebcaac"

@@ -19,7 +19,7 @@ def extend(seed:str, step:int, start_from_zero=False):
 def steps_to_exceed_length(seed_length:int, target_length:int):
     # Analytically, sum_1^n(n) = n(n+1)/2.
     # Therefore, we need to solve a quadratic equation.
-    roots = np.roots([0.5, 1, seed_length-target_length])
+    roots = np.roots([0.5, 0.5, seed_length-target_length])
     exact_answer = (roots[0] if roots[0] > 0 else roots[1])
     return int(np.ceil(exact_answer))
 
@@ -30,22 +30,24 @@ def string_length_after_steps(seed_length:int, steps:int) -> int:
 def find_reversed_password(seed_length:int, start:int, length:int):
     # Find the location(s) of the string(s) that the password was constructed from.
     steps_to_exceed_start = steps_to_exceed_length(seed_length, start)
-    steps_to_exceed_end = steps_to_exceed_length(seed_length, start+length)
+    steps_to_exceed_end = steps_to_exceed_length(seed_length, start+length-1)
 
-    # For n higher than the password length,
-    # the password is constructed from max. 2 steps.
-    # The password has a 'head' from step n, and 'tail' from step n+1.
-    # The head and tail lengths should add up to the password length.
-    head_length = start - string_length_after_steps(seed_length, steps_to_exceed_start) + 1
-    tail_length = steps_to_exceed_end - (
-        string_length_after_steps(seed_length, steps_to_exceed_end)
-        - start - length) - 1
-
-    head = (steps_to_exceed_start, head_length)
-    tail = (2*steps_to_exceed_end-tail_length, tail_length)
-    return (head, tail)
-
-
+    if steps_to_exceed_start == steps_to_exceed_end:
+        overshoot = string_length_after_steps(seed_length, steps_to_exceed_start) - start - (length-1)
+        reversed_password = (steps_to_exceed_start + overshoot, length) 
+        return (reversed_password,)
+    else:
+        # The head always includes the start.
+        # If the start is reached exactly, the head length should be 1.
+        head_length = string_length_after_steps(seed_length, steps_to_exceed_start) + 1 - start
+        # The head and tail should add up to the total length, if there is nothing in between.
+        tail_length = steps_to_exceed_end - (
+            string_length_after_steps(seed_length, steps_to_exceed_end)
+            - start - length) - 1
+        
+        head = (steps_to_exceed_start, head_length)
+        tail = (2*steps_to_exceed_end-tail_length, tail_length)
+        return (head,tail)
 
 def generate_password(seed:str, start:int, length:int) -> str:
     substrings = [(start, length)]
@@ -53,7 +55,10 @@ def generate_password(seed:str, start:int, length:int) -> str:
     while True:
         new_substrings = []
         for substr in substrings:
-            new_substrings += [*find_reversed_password(len(seed), *substr)]
+            if reverse:
+                new_substrings += [*find_reversed_password(len(seed), *substr)[::-1]]
+            else:
+                new_substrings += [*find_reversed_password(len(seed), *substr)]              
         if any([substr[0] < length for substr in new_substrings]):
             break
         substrings = new_substrings
@@ -77,6 +82,9 @@ def main():
 
     password = generate_password(seed, start, length)
     print(f"(Part 1) The password is {password}.")
+
+    password = generate_password(seed, int(1e14+start), length)
+    print(f"(Part 2) The password is {password}.")
 
 if __name__ == "__main__":
     sys.exit(main())
