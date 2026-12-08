@@ -12,7 +12,12 @@ def extend(seed:str, step:int):
     return seed + seed[step-1:2*step-1][::-1]
 
 def generate_password(seed:str, start:int, length:int) -> str:
-    pass
+    extended_seed = seed
+    step = 1
+    while len(extended_seed) < start+length:
+        extended_seed = extend(extended_seed, step)
+        step += 1
+    return extended_seed[start-1:start-1+length]
 
 def main():
     pass
