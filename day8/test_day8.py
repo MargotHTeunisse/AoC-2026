@@ -1,12 +1,23 @@
 import day8
 
+import pytest
+
 class TestDay8:
     def test_can_read_data(self):
         seed, start, length = day8.read("day8/data/test_data.txt")
 
         assert (seed, start, length) == ("abcde", 60, 8)
 
-        
+    @pytest.mark.parametrize("step,seed,expected", [
+        (1, "abcde", "abcdea"),
+        (2, "abcdea", "abcdeacb"),
+        (3, "abcdeacb", "abcdeacbedc")
+    ])
+    def test_can_extend_seed(self, step:int, seed:str, expected:str):
+        extended_seed = day8.extend(seed, step)
+
+        assert extended_seed == expected
+
     def test_can_generate_password(self):
         seed = "abcde"
         start = 60
