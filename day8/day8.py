@@ -48,12 +48,29 @@ def find_reversed_password(seed_length:int, start:int, length:int):
 
 
 def generate_password(seed:str, start:int, length:int) -> str:
+    substrings = [(start, length)]
+    reverse = False
+    while True:
+        new_substrings = []
+        for substr in substrings:
+            new_substrings += [*find_reversed_password(len(seed), *substr)]
+        if any([substr[0] < length for substr in new_substrings]):
+            break
+        substrings = new_substrings
+        reverse = not reverse
+    steps_needed = max([substr[0] for  substr in substrings])
+
     extended_seed = seed
-    step = 1
-    while len(extended_seed) < start+length:
+    for step in range(steps_needed+1):
         extended_seed = extend(extended_seed, step)
-        step += 1
-    return extended_seed[start-1:start-1+length]
+
+    if reverse:
+        return "".join([extended_seed[substr[0]-1:substr[0]-1+substr[1]][::-1]
+                for substr in substrings])
+    else:
+        return "".join([extended_seed[substr[0]-1:substr[0]-1+substr[1]]
+                       for substr in substrings])
+    
 
 def main():
     seed, start, length = read("day8/data/input.txt")
