@@ -20,7 +20,10 @@ def generate_password(seed:str, start:int, length:int) -> str:
     return extended_seed[start-1:start-1+length]
 
 def main():
-    pass
+    seed, start, length = read("day8/data/input.txt")
+
+    password = generate_password(seed, start, length)
+    print(f"(Part 1) The password is {password}.")
 
 if __name__ == "__main__":
     sys.exit(main())
