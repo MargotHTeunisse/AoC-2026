@@ -18,6 +18,13 @@ class TestDay8:
 
         assert extended_seed == expected
 
+    def test_can_extend_seed_from_zero(self):
+        seed = "cdeacb"
+
+        extended_seed = day8.extend(seed, 3, start_from_zero=True)
+
+        assert extended_seed == "cdeacbedc"
+
     def test_can_generate_password(self):
         seed = "abcde"
         start = 60

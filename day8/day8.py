@@ -8,8 +8,11 @@ def read(filename:str) -> tuple[str, int, int]:
     file.close()
     return (seed, start, length)
 
-def extend(seed:str, step:int):
-    return seed + seed[step-1:2*step-1][::-1]
+def extend(seed:str, step:int, start_from_zero=False):
+    if start_from_zero:
+        return seed + seed[0:step][::-1]
+    else:
+        return seed + seed[step-1:2*step-1][::-1]
 
 def generate_password(seed:str, start:int, length:int) -> str:
     extended_seed = seed
