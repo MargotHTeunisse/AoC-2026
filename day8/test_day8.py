@@ -25,6 +25,17 @@ class TestDay8:
 
         assert extended_seed == "cdeacbedc"
 
+    @pytest.mark.parametrize("target_length,expected", [
+        (6, 1),
+        (10, 3),
+        (68, 11)
+    ])
+    def test_can_determine_steps_needed_to_exceed_length(self, target_length:int,
+                                                         expected:int):
+        steps_needed:int = day8.steps_to_exceed_length(5, target_length)
+
+        assert steps_needed == expected         
+
     def test_can_generate_password(self):
         seed = "abcde"
         start = 60
