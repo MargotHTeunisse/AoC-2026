@@ -70,18 +70,18 @@ class TestDay9:
         damaged_mainboard: day9.Mainboard = np.tile(".", (3, 3))
         damaged_mainboard[1, 1] = '#'
 
-        repaired_mainboard = day9.repair_where_possible(damaged_mainboard)
+        repaired_mainboard = day9.repair_partial(damaged_mainboard)
 
         expected = day9.read_mainboard("day9/data/tiny_mainboard.txt")
         assert all([repaired_mainboard[i][j] == expected[i][j]
                     for i in range(3) for j in range(3)])
 
-    def test_can_deduce_partial_mainboard_where_possible(self):
+    def test_can_partially_repair_mainboard(self):
         damaged_mainboard = day9.read_mainboard("day9/data/damaged_mainboard_1.txt")
 
-        partial_mainboard = day9.repair_where_possible(damaged_mainboard)
+        partial_mainboard = day9.repair_partial(damaged_mainboard)
 
-        expected = day9.read_mainboard("day9/data/repaired_mainboard_1.txt")
+        expected = day9.read_mainboard("day9/data/partial_mainboard_1.txt")
         assert all([partial_mainboard[i][j] == expected[i][j]
                     for i in range(6) for j in range(6)])
 
@@ -89,7 +89,7 @@ class TestDay9:
         damaged_mainboard = day9.read_mainboard("day9/data/damaged_mainboard_1.txt")
         expected = damaged_mainboard.copy()
 
-        day9.repair_where_possible(damaged_mainboard)
+        day9.repair_partial(damaged_mainboard)
 
         assert all([damaged_mainboard[i][j] == expected[i][j]
                     for i in range(len(damaged_mainboard))
@@ -97,7 +97,7 @@ class TestDay9:
 
     @pytest.mark.parametrize("filename,expected", [
         ("tiny_mainboard", 50104),
-        ("repaired_mainboard_2", 1853455)
+        ("partial_mainboard_2", 1853455)
     ])
     def test_can_determine_printing_time(self, filename:str, expected:int):
         mainboard = day9.read_mainboard(f"day9/data/{filename}.txt")
@@ -105,3 +105,13 @@ class TestDay9:
         printing_time = day9.determine_printing_time(mainboard)
 
         assert printing_time == expected
+
+    def test_can_fully_repair_mainboard(self):
+        damaged_mainboard = day9.read_mainboard("day9/data/damaged_mainboard_1.txt")
+
+        day9.repair(damaged_mainboard)
+
+        expected = day9.read_mainboard("day9/data/repaired_mainboard_1.txt")
+        assert all([damaged_mainboard[i][j] == expected[i][j]
+                    for i in range(len(damaged_mainboard))
+                    for j in range(len(damaged_mainboard[0]))])

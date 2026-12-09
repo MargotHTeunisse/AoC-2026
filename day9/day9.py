@@ -92,12 +92,13 @@ def determine_repair(mainboard:Mainboard, row:int, col:int) -> str:
         return "-"
         
 
-def repair_where_possible(damaged_mainboard:Mainboard) -> Mainboard:
+def repair_partial(damaged_mainboard:Mainboard) -> Mainboard:
     mainboard = damaged_mainboard.copy()
     height = len(mainboard)
     width = len(mainboard[0])
     queue = {(i, j) for i in range(height) for j in range(width)
              if mainboard[i][j] == '.'}
+    
     while any(queue):
         repairs = {}
         for (i, j) in queue:
@@ -114,6 +115,9 @@ def repair_where_possible(damaged_mainboard:Mainboard) -> Mainboard:
                  and mainboard[i, j] == '.'}
     return mainboard
 
+def repair(damaged_mainbaord:Mainboard) -> Mainboard:
+    pass
+
 def determine_printing_time(mainboard:Mainboard) -> int:
     printing_times = {"|":2, "-":3, "F":5, "7":7, "L":11, "J":13}
     to_print = {(i, j) for i in range(len(mainboard))
@@ -125,7 +129,7 @@ def determine_printing_time(mainboard:Mainboard) -> int:
 def main():
     damaged_mainboard = read_mainboard("day9/data/input.txt")
 
-    partial_mainboard = repair_where_possible(damaged_mainboard)
+    partial_mainboard = repair_partial(damaged_mainboard)
     print("(Part 1) The printing time is",
           f" {determine_printing_time(partial_mainboard)} microseconds.")
 
