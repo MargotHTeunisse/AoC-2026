@@ -92,7 +92,8 @@ def determine_repair(mainboard:Mainboard, row:int, col:int) -> str:
         return "-"
         
 
-def repair_where_possible(mainboard:Mainboard) -> Mainboard:
+def repair_where_possible(damaged_mainboard:Mainboard) -> Mainboard:
+    mainboard = damaged_mainboard.copy()
     height = len(mainboard)
     width = len(mainboard[0])
     queue = {(i, j) for i in range(height) for j in range(width)

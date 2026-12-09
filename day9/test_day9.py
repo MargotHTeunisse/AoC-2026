@@ -85,6 +85,16 @@ class TestDay9:
         assert all([partial_mainboard[i][j] == expected[i][j]
                     for i in range(6) for j in range(6)])
 
+    def test_reparation_does_not_affect_original_mainboard(self):
+        damaged_mainboard = day9.read_mainboard("day9/data/damaged_mainboard_1.txt")
+        expected = damaged_mainboard.copy()
+
+        day9.repair_where_possible(damaged_mainboard)
+
+        assert all([damaged_mainboard[i][j] == expected[i][j]
+                    for i in range(len(damaged_mainboard))
+                    for j in range(len(damaged_mainboard[0]))])
+
     @pytest.mark.parametrize("filename,expected", [
         ("tiny_mainboard", 50104),
         ("repaired_mainboard_2", 1853455)
