@@ -114,7 +114,12 @@ def repair_where_possible(mainboard:Mainboard) -> Mainboard:
     return mainboard
 
 def determine_printing_time(mainboard:Mainboard) -> int:
-    pass
+    printing_times = {"|":2, "-":3, "F":5, "7":7, "L":11, "J":13}
+    to_print = {(i, j) for i in range(len(mainboard))
+                for j in range(len(mainboard[0]))
+                if mainboard[i, j] in printing_times}
+    return sum([(1+i+1000*j)*printing_times[mainboard[i, j]]
+                for (i, j) in to_print])
 
 def main():
     pass
