@@ -13,10 +13,10 @@ class TestDay9:
                     for i in range(3) for j in range(3)])
 
     @pytest.mark.parametrize("row,col,expected", [
-        (0, 0, 'F'),
-        (0, 1, '7'),
-        (1, 0, 'L'),
-        (1, 1, 'J')
+        (0, 0, {'F'}),
+        (0, 1, {'7'}),
+        (1, 0, {'L'}),
+        (1, 1, {'J'})
     ])
     def test_can_determine_corner_repair_for_2_by_2(self, row:int, col:int, expected:str):
         mainboard: day9.Mainboard = np.tile(".", (2, 2))
@@ -26,18 +26,18 @@ class TestDay9:
         assert repair == expected
 
     @pytest.mark.parametrize("elements,expected",
-        [({(0, 1): top, (2, 1): bot}, '|') for top in "|F7" for bot in "|JL"] +
-        [({(1, 0): left, (1, 2): right}, '|') for left in "|7J#" for right in "|FL#"] +
-        [({(0, 1): top, (1, 0): left}, 'J') for top in "|F7" for left in "-FL"] + 
-        [({(2, 1): bot, (1, 2): right}, 'J') for bot in "-F7#" for right in "|FL#"] + 
-        [({(0, 1): top, (2, 1): bot}, '-') for top in "-LJ#" for bot in "-F7#"] +
-        [({(1, 0): left, (1, 2): right}, '-') for left in "-FL" for right in "-7J"] +
-        [({(0, 1): top, (1, 0): left}, 'F') for top in "-LJ#" for left in "|7J#"] + 
-        [({(2, 1): bot, (1, 2): right}, 'F') for bot in "|LJ" for right in "-7J"] +
-        [({(1, 0): left, (2, 1): bot}, '7') for left in "-FL" for bot in "|JL"] +
-        [({(1, 0): left, (2, 1): bot}, 'L') for left in "|7J#" for bot in "-F7#"] +
-        [({(1, 2): right, (0, 1): top}, '7') for right in "|FL#" for top in "-LJ#"] +
-        [({(1, 2): right, (0, 1): top}, 'L') for right in "-7J" for top in "|F7"]
+        [({(0, 1): top, (2, 1): bot}, {'|'}) for top in "|F7" for bot in "|JL"] +
+        [({(1, 0): left, (1, 2): right}, {'|'}) for left in "|7J#" for right in "|FL#"] +
+        [({(0, 1): top, (1, 0): left}, {'J'}) for top in "|F7" for left in "-FL"] + 
+        [({(2, 1): bot, (1, 2): right}, {'J'}) for bot in "-F7#" for right in "|FL#"] + 
+        [({(0, 1): top, (2, 1): bot}, {'-'}) for top in "-LJ#" for bot in "-F7#"] +
+        [({(1, 0): left, (1, 2): right}, {'-'}) for left in "-FL" for right in "-7J"] +
+        [({(0, 1): top, (1, 0): left}, {'F'}) for top in "-LJ#" for left in "|7J#"] + 
+        [({(2, 1): bot, (1, 2): right}, {'F'}) for bot in "|LJ" for right in "-7J"] +
+        [({(1, 0): left, (2, 1): bot}, {'7'}) for left in "-FL" for bot in "|JL"] +
+        [({(1, 0): left, (2, 1): bot}, {'L'}) for left in "|7J#" for bot in "-F7#"] +
+        [({(1, 2): right, (0, 1): top}, {'7'}) for right in "|FL#" for top in "-LJ#"] +
+        [({(1, 2): right, (0, 1): top}, {'L'}) for right in "-7J" for top in "|F7"]
     )
     def test_can_determine_center_repair_for_3_by_3(self, 
                                              elements:dict[tuple[int, int]],
@@ -50,10 +50,26 @@ class TestDay9:
 
         assert repair == expected
 
+    def test_can_return_multiple_repairs(self):
+        mainboard: day9.Mainboard = np.tile(".", (3, 3))
+
+        repair = day9.determine_repair(mainboard, 1, 1)
+
+        assert repair == {'F', 'L', 'J', '7', '-', '|'}
+
+    def test_no_valid_center_repair_for_conflicting_options(self):
+        mainboard: day9.Mainboard = np.array([[".", "|", "."],
+                                            ["-", ".", "-"],
+                                            [".", ".", "."]])
+
+        repair = day9.determine_repair(mainboard, 1, 1)
+
+        assert repair == set()
+
     @pytest.mark.parametrize("elements,expected", [
-        ({(0, 1):"F", (0, 3):"7"}, "-"),
-        ({(0, 1):"F", (1, 2):"L"}, "7"),
-        ({(1, 2):"|", (0, 3):"7"}, "F")
+        ({(0, 1):"F", (0, 3):"7"}, {"-"}),
+        ({(0, 1):"F", (1, 2):"L"}, {"7"}),
+        ({(1, 2):"|", (0, 3):"7"}, {"F"})
     ])
     def test_can_determine_top_edge_repair_for_2_by_5(self, 
                                                       elements:dict[tuple[int, int], str],
