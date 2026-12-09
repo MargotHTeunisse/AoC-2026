@@ -1,11 +1,54 @@
 import sys
 
-from typing import Iterable
+import numpy as np
 
-Mainboard = Iterable[Iterable[str]]
+Mainboard = np.typing.ArrayLike
 
 def read_mainboard(filename:str) -> Mainboard:
-    return [line.strip("\n") for line in open(filename)]
+    return [[el for el in line.strip("\n")] for line in open(filename)]
+
+def is_blocked(mainboard:Mainboard, row:int, col:int, side:str):
+    match side:
+        case 'top':
+            if row == 0:
+                return True
+            return mainboard[row-1][col] in "-LJ#"
+        case 'bot':
+            if row == len(mainboard) - 1:
+                return True
+            return mainboard[row+1][col] in "-F7#"
+        case 'left':
+            if col == 0:
+                return True
+            return mainboard[row][col-1] in "|7J#"
+        case 'right':
+            if col == len(mainboard[0]) - 1:
+                return True
+            return mainboard[row][col+1] in "|FL#"
+        case _:
+            raise Exception("Given side is not valid: must be top, bot, left or right.")
+
+def is_open(mainboard:Mainboard, row:int, col:int, side:str):
+    match side:
+        case 'top':
+            if row == 0:
+                return False
+            return mainboard[row-1][col] in "|F7"
+        case 'bot':
+            if row == len(mainboard) - 1:
+                return False
+            return mainboard[row+1][col] in "|LJ"
+        case 'left':
+            if col == 0:
+                return False
+            return mainboard[row][col-1] in "-LF"
+        case 'right':
+            if col == len(mainboard[0]) - 1:
+                return False
+            return mainboard[row][col+1] in "-7J"
+        case _:
+            raise Exception("Given side is not valid: must be top, bot, left or right.")
+    
 
 def determine_repair(mainboard:Mainboard, row:int, col:int) -> str:
     height = len(mainboard)
