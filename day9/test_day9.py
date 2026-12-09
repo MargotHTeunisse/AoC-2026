@@ -25,11 +25,20 @@ class TestDay9:
 
         assert repair == expected
 
-    @pytest.mark.parametrize("elements,expected", [
-        ({(0, 1): '|', (2, 1): 'L'}, '|'),
-        ({(0, 1): '7', (2, 1): '|'}, '|'),
-        ({(1, 0): 'J', (1, 2): '#'}, '|')
-    ])
+    @pytest.mark.parametrize("elements,expected",
+        [({(0, 1): top, (2, 1): bot}, '|') for top in "|F7" for bot in "|JL"] +
+        [({(1, 0): left, (1, 2): right}, '|') for left in "|7J#" for right in "|FL#"] +
+        [({(0, 1): top, (1, 0): left}, 'J') for top in "|F7" for left in "-FL"] + 
+        [({(2, 1): bot, (1, 2): right}, 'J') for bot in "-F7#" for right in "|FL#"] + 
+        [({(0, 1): top, (2, 1): bot}, '-') for top in "-LJ#" for bot in "-F7#"] +
+        [({(1, 0): left, (1, 2): right}, '-') for left in "-FL" for right in "-7J"] +
+        [({(0, 1): top, (1, 0): left}, 'F') for top in "-LJ#" for left in "|7J#"] + 
+        [({(2, 1): bot, (1, 2): right}, 'F') for bot in "|LJ" for right in "-7J"] +
+        [({(1, 0): left, (2, 1): bot}, '7') for left in "-FL" for bot in "|JL"] +
+        [({(1, 0): left, (2, 1): bot}, 'L') for left in "|7J#" for bot in "-F7#"] +
+        [({(1, 2): right, (0, 1): top}, '7') for right in "|FL#" for top in "-LJ#"] +
+        [({(1, 2): right, (0, 1): top}, 'L') for right in "-7J" for top in "|F7"]
+    )
     def test_can_determine_center_repair_for_3_by_3(self, 
                                              elements:dict[tuple[int, int]],
                                              expected:str):
