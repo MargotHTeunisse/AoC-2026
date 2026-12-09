@@ -5,7 +5,7 @@ from typing import Iterable
 Mainboard = Iterable[Iterable[str]]
 
 def read_mainboard(filename:str) -> Mainboard:
-    pass
+    return [line.strip("\n") for line in open(filename)]
 
 def repair_where_possible(mainboard:Mainboard) -> Mainboard:
     pass
