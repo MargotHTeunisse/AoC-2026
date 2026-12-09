@@ -5,7 +5,7 @@ import numpy as np
 Mainboard = np.typing.ArrayLike
 
 def read_mainboard(filename:str) -> Mainboard:
-    return [[el for el in line.strip("\n")] for line in open(filename)]
+    return np.array([[el for el in line.strip("\n")] for line in open(filename)])
 
 def is_blocked(mainboard:Mainboard, row:int, col:int, side:str):
     match side:
@@ -58,42 +58,60 @@ def determine_repair(mainboard:Mainboard, row:int, col:int) -> str:
         ['F', '7', 'L', 'J']):
         if (row, col) == corner:
             return trace
-
+            
     # Check if two sides are blocked
-    if mainboard[row][col-1] in "|7J#":
-        if mainboard[row][col+1] in "|LF#":
+    if is_blocked(mainboard, row, col, 'left'):
+        if is_blocked(mainboard, row, col, 'right'):
             return "|"
-        if mainboard[row-1][col] in "-LJ#":
+        if is_blocked(mainboard, row, col, 'top'):
             return "F"
-        if mainboard[row+1][col] in "-F7#":
+        if is_blocked(mainboard, row, col, 'bot'):
             return "L"
-    if mainboard[row][col+1] in "|LF#":
-        if mainboard[row-1][col] in "-LJ#":
+    if is_blocked(mainboard, row, col, 'right'):
+        if is_blocked(mainboard, row, col, 'top'):
             return "7"
-        if mainboard[row+1][col] in "-F7#":
+        if is_blocked(mainboard, row, col, 'bot'):
             return "J"
-    if mainboard[row-1][col] in "-LJ#" and mainboard[row+1][col] in "-F7#":
+    if is_blocked(mainboard, row, col, 'top') and is_blocked(mainboard, row, col, 'bot'):
         return "-"
 
     # Check if two sides are open
-    if mainboard[row-1][col] in "|F7":
-        if mainboard[row+1][col] in "|JL":
+    if is_open(mainboard, row, col, 'top'):
+        if is_open(mainboard, row, col, 'bot'):
             return "|"
-        if mainboard[row][col+1] in "-7J":
+        if is_open(mainboard, row, col, 'right'):
             return "L"
-        if mainboard[row][col-1] in "-FL":
+        if is_open(mainboard, row, col, 'left'):
             return "J"
-    if mainboard[row+1][col] in "|JL":
-        if mainboard[row][col+1] in "-7J":
+    if is_open(mainboard, row, col, 'bot'):
+        if is_open(mainboard, row, col, 'right'):
             return "F"
-        if mainboard[row][col-1] in "-FL":
+        if is_open(mainboard, row, col, 'left'):
             return "7"
-    if mainboard[row][col+1] in "-7J" and mainboard[row][col-1] in "-FL":
+    if is_open(mainboard, row, col, 'left') and is_open(mainboard, row, col, 'right'):
         return "-"
         
 
 def repair_where_possible(mainboard:Mainboard) -> Mainboard:
-    pass
+    height = len(mainboard)
+    width = len(mainboard[0])
+    queue = {(i, j) for i in range(height) for j in range(width)
+             if mainboard[i][j] == '.'}
+    while any(queue):
+        repairs = {}
+        for (i, j) in queue:
+            trace = determine_repair(mainboard, i, j)
+            if trace != None:
+                repairs[(i, j)] = trace
+
+        for (i, j) in repairs:
+            mainboard[i, j] = repairs[(i, j)]
+
+        queue = {(i, j) for i in range(height) for j in range(width)
+                 if ((i+1, j) in repairs or (i-1, j) in repairs
+                 or (i, j+1) in repairs or (i, j-1)  in repairs)
+                 and mainboard[i, j] == '.'}
+    return mainboard
 
 def determine_printing_time(mainboard:Mainboard) -> int:
     pass
