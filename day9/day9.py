@@ -122,7 +122,11 @@ def determine_printing_time(mainboard:Mainboard) -> int:
                 for (i, j) in to_print])
 
 def main():
-    pass
+    damaged_mainboard = read_mainboard("day9/data/input.txt")
+
+    partial_mainboard = repair_where_possible(damaged_mainboard)
+    print("(Part 1) The printing time is",
+          f" {determine_printing_time(partial_mainboard)} microseconds.")
 
 if __name__ == "__main__":
-    sys.exit(main)
+    sys.exit(main())
