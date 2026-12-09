@@ -16,11 +16,38 @@ def determine_repair(mainboard:Mainboard, row:int, col:int) -> str:
         if (row, col) == corner:
             return trace
 
-    if (mainboard[row][col-1] in "|7J#" and mainboard[row][col+1] in "|LF#"):
-        return "|"
-            
-    if (mainboard[row-1][col] in "|F7" and mainboard[row+1][col] in "|JL"):
-        return "|"
+    # Check if two sides are blocked
+    if mainboard[row][col-1] in "|7J#":
+        if mainboard[row][col+1] in "|LF#":
+            return "|"
+        if mainboard[row-1][col] in "-LJ#":
+            return "F"
+        if mainboard[row+1][col] in "-F7#":
+            return "L"
+    if mainboard[row][col+1] in "|LF#":
+        if mainboard[row-1][col] in "-LJ#":
+            return "7"
+        if mainboard[row+1][col] in "-F7#":
+            return "J"
+    if mainboard[row-1][col] in "-LJ#" and mainboard[row+1][col] in "-F7#":
+        return "-"
+
+    # Check if two sides are open
+    if mainboard[row-1][col] in "|F7":
+        if mainboard[row+1][col] in "|JL":
+            return "|"
+        if mainboard[row][col+1] in "-7J":
+            return "L"
+        if mainboard[row][col-1] in "-FL":
+            return "J"
+    if mainboard[row+1][col] in "|JL":
+        if mainboard[row][col+1] in "-7J":
+            return "F"
+        if mainboard[row][col-1] in "-FL":
+            return "7"
+    if mainboard[row][col+1] in "-7J" and mainboard[row][col-1] in "-FL":
+        return "-"
+        
 
 def repair_where_possible(mainboard:Mainboard) -> Mainboard:
     pass
