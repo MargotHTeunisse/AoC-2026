@@ -90,29 +90,36 @@ def determine_repair(mainboard:Mainboard, row:int, col:int) -> str:
             return "7"
     if is_open(mainboard, row, col, 'left') and is_open(mainboard, row, col, 'right'):
         return "-"
-        
 
-def repair_partial(damaged_mainboard:Mainboard) -> Mainboard:
+def _repair_from_queue(damaged_mainboard:Mainboard, 
+                       queue:set[tuple[int, int]])-> tuple[Mainboard, set[tuple[int, int]]]:
     mainboard = damaged_mainboard.copy()
     height = len(mainboard)
     width = len(mainboard[0])
+    repairs = {}
+    for (i, j) in queue:
+        trace = determine_repair(mainboard, i, j)
+        if trace != None:
+            repairs[(i, j)] = trace
+
+    for (i, j) in repairs:
+        mainboard[i, j] = repairs[(i, j)]
+
     queue = {(i, j) for i in range(height) for j in range(width)
-             if mainboard[i][j] == '.'}
-    
-    while any(queue):
-        repairs = {}
-        for (i, j) in queue:
-            trace = determine_repair(mainboard, i, j)
-            if trace != None:
-                repairs[(i, j)] = trace
-
-        for (i, j) in repairs:
-            mainboard[i, j] = repairs[(i, j)]
-
-        queue = {(i, j) for i in range(height) for j in range(width)
                  if ((i+1, j) in repairs or (i-1, j) in repairs
                  or (i, j+1) in repairs or (i, j-1)  in repairs)
                  and mainboard[i, j] == '.'}
+    return mainboard, queue
+
+def repair_partial(damaged_mainboard:Mainboard) -> Mainboard:
+    mainboard = damaged_mainboard
+    queue = {(i, j) for i in range(len(mainboard))
+             for j in range(len(mainboard[0]))
+             if mainboard[i][j] == '.'}
+    
+    while any(queue):
+        mainboard, queue = _repair_from_queue(mainboard, queue)
+
     return mainboard
 
 def repair(damaged_mainbaord:Mainboard) -> Mainboard:
