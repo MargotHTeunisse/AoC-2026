@@ -1,4 +1,5 @@
 import day9
+import numpy as np
 
 import pytest
 
@@ -10,6 +11,35 @@ class TestDay9:
         expected = ["F-7", "|#|", "L-J"]
         assert all([mainboard[i][j] == expected[i][j]
                     for i in range(3) for j in range(3)])
+
+    @pytest.mark.parametrize("row,col,expected", [
+        (0, 0, 'F'),
+        (0, 1, '7'),
+        (1, 0, 'L'),
+        (1, 1, 'J')
+    ])
+    def test_can_determine_corner_repair_for_2_by_2(self, row:int, col:int, expected:str):
+        mainboard: day9.Mainboard = np.tile(".", (2, 2))
+
+        repair:str = day9.determine_repair(mainboard, row, col)
+
+        assert repair == expected
+
+    @pytest.mark.parametrize("elements,expected", [
+        ({(0, 1): '|', (2, 1): 'L'}, '|'),
+        ({(0, 1): '7', (2, 1): '|'}, '|'),
+        ({(1, 0): 'J', (1, 2): '#'}, '|')
+    ])
+    def test_can_determine_center_repair_for_3_by_3(self, 
+                                             elements:dict[tuple[int, int]],
+                                             expected:str):
+        mainboard: day9.Mainboard = np.tile(".", (3, 3))
+        for (i, j) in elements:
+            mainboard[i][j] = elements[(i, j)]
+
+        repair = day9.determine_repair(mainboard, 1, 1)
+
+        assert repair == expected
 
     def test_can_deduce_partial_mainboard_where_possible(self):
         damaged_mainboard = day9.read_mainboard("day9/data/damaged_mainboard_1.txt")
