@@ -50,6 +50,32 @@ class TestDay9:
 
         assert repair == expected
 
+    @pytest.mark.parametrize("elements,expected", [
+        ({(0, 1):"F", (0, 3):"7"}, "-"),
+        ({(0, 1):"F", (1, 2):"L"}, "7"),
+        ({(1, 2):"|", (0, 3):"7"}, "F")
+    ])
+    def test_can_determine_top_edge_repair_for_2_by_5(self, 
+                                                      elements:dict[tuple[int, int], str],
+                                                      expected:str):
+        mainboard = day9.Mainboard = np.tile(".", (2, 5))
+        for i, j in elements:
+            mainboard[i, j] = elements[(i, j)]
+
+        repair:str = day9.determine_repair(mainboard, 0, 2)
+
+        assert repair == expected
+
+    def test_can_repair_3_by_3_edge(self):
+        damaged_mainboard: day9.Mainboard = np.tile(".", (3, 3))
+        damaged_mainboard[1, 1] = '#'
+
+        repaired_mainboard = day9.repair_where_possible(damaged_mainboard)
+
+        expected = day9.read_mainboard("day9/data/tiny_mainboard.txt")
+        assert all([repaired_mainboard[i][j] == expected[i][j]
+                    for i in range(3) for j in range(3)])
+
     def test_can_deduce_partial_mainboard_where_possible(self):
         damaged_mainboard = day9.read_mainboard("day9/data/damaged_mainboard_1.txt")
 
