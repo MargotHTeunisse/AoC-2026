@@ -50,57 +50,44 @@ def is_open(mainboard:Mainboard, row:int, col:int, side:str):
             raise Exception("Given side is not valid: must be top, bot, left or right.")
     
 
-def determine_repair(mainboard:Mainboard, row:int, col:int) -> str:
-    height = len(mainboard)
-    width = len(mainboard[0])
-    for corner, trace in zip(
-        [(0, 0), (0, width-1), (height-1, 0), (height-1, width-1)],
-        ['F', '7', 'L', 'J']):
-        if (row, col) == corner:
-            return trace
+def determine_repair(mainboard:Mainboard, row:int, col:int) -> set[str]:
+    repair_options = {'F', '7', 'L', 'J', '-', '|'}
             
-    # Check if two sides are blocked
     if is_blocked(mainboard, row, col, 'left'):
-        if is_blocked(mainboard, row, col, 'right'):
-            return "|"
-        if is_blocked(mainboard, row, col, 'top'):
-            return "F"
-        if is_blocked(mainboard, row, col, 'bot'):
-            return "L"
-    if is_blocked(mainboard, row, col, 'right'):
-        if is_blocked(mainboard, row, col, 'top'):
-            return "7"
-        if is_blocked(mainboard, row, col, 'bot'):
-            return "J"
-    if is_blocked(mainboard, row, col, 'top') and is_blocked(mainboard, row, col, 'bot'):
-        return "-"
+        repair_options -= {'-', 'J', '7'}
+    elif is_open(mainboard, row, col, 'left'):
+        repair_options -= {'|', 'F', 'L'}
 
-    # Check if two sides are open
-    if is_open(mainboard, row, col, 'top'):
-        if is_open(mainboard, row, col, 'bot'):
-            return "|"
-        if is_open(mainboard, row, col, 'right'):
-            return "L"
-        if is_open(mainboard, row, col, 'left'):
-            return "J"
-    if is_open(mainboard, row, col, 'bot'):
-        if is_open(mainboard, row, col, 'right'):
-            return "F"
-        if is_open(mainboard, row, col, 'left'):
-            return "7"
-    if is_open(mainboard, row, col, 'left') and is_open(mainboard, row, col, 'right'):
-        return "-"
+    if is_blocked(mainboard, row, col, 'right'):
+        repair_options -= {'-', 'F', 'L'}
+    elif is_open(mainboard, row, col, 'right'):
+        repair_options -= {'|', 'J', '7'}
+
+    if is_blocked(mainboard, row, col, 'top'):
+        repair_options -= {'|', 'L', 'J'}
+    elif is_open(mainboard, row, col, 'top'):
+        repair_options -= {'-', '7', 'F'}
+
+    if is_blocked(mainboard, row, col, 'bot'):
+        repair_options -= {'|', 'F', '7'}
+    elif is_open(mainboard, row, col, 'bot'):
+        repair_options -= {'-', 'L', 'J'}
+
+    return repair_options
 
 def _repair_from_queue(damaged_mainboard:Mainboard, 
-                       queue:set[tuple[int, int]])-> tuple[Mainboard, set[tuple[int, int]]]:
+                       queue:set[tuple[int, int]])-> tuple[bool, Mainboard, set[tuple[int, int]]]:
     mainboard = damaged_mainboard.copy()
     height = len(mainboard)
     width = len(mainboard[0])
     repairs = {}
     for (i, j) in queue:
-        trace = determine_repair(mainboard, i, j)
-        if trace != None:
-            repairs[(i, j)] = trace
+        repair_options = determine_repair(mainboard, i, j)
+        if len(repair_options) == 0:
+            # If there is a conflict, the repair cannot be carried out.
+            return (False, mainboard, None)
+        if len(repair_options) == 1:
+            repairs[(i, j)] = repair_options.pop()
 
     for (i, j) in repairs:
         mainboard[i, j] = repairs[(i, j)]
@@ -109,7 +96,7 @@ def _repair_from_queue(damaged_mainboard:Mainboard,
                  if ((i+1, j) in repairs or (i-1, j) in repairs
                  or (i, j+1) in repairs or (i, j-1)  in repairs)
                  and mainboard[i, j] == '.'}
-    return mainboard, queue
+    return (True, mainboard, queue)
 
 def repair_partial(damaged_mainboard:Mainboard) -> Mainboard:
     mainboard = damaged_mainboard
@@ -118,12 +105,19 @@ def repair_partial(damaged_mainboard:Mainboard) -> Mainboard:
              if mainboard[i][j] == '.'}
     
     while any(queue):
-        mainboard, queue = _repair_from_queue(mainboard, queue)
+        valid, mainboard, queue = _repair_from_queue(mainboard, queue)
+        if not valid:
+            raise Exception("Cannot do partial repair; mainboard is invalid.")
 
     return mainboard
 
-def repair(damaged_mainbaord:Mainboard) -> Mainboard:
-    pass
+def repair(damaged_mainboard:Mainboard) -> Mainboard:
+    # Do a partial repair first; we don't need to consider rollbacks for this.
+    mainboard = repair_partial(damaged_mainboard)
+
+    # Fill in the remaining circuit.
+
+    return mainboard
 
 def determine_printing_time(mainboard:Mainboard) -> int:
     printing_times = {"|":2, "-":3, "F":5, "7":7, "L":11, "J":13}
