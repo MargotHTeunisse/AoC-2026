@@ -3,7 +3,7 @@ import sys
 import numpy as np
 
 Coordinate = tuple[int, int]
-Region = list[list[str]]
+Region = np.typing.ArrayLike
 
 def read_regions(filename:str)  -> list[Region]:
     regions = [[]]
@@ -11,9 +11,11 @@ def read_regions(filename:str)  -> list[Region]:
         for line in file:
             row = line.strip("\n")
             if len(row) == 0:
+                regions[-1] = np.array(regions[-1])
                 regions.append([])
             else:
                 regions[-1].append([char for char in row])
+        regions[-1] = np.array(regions[-1])
     return regions
 
 def find_robots(region:Region):
@@ -53,7 +55,7 @@ def find_shelter_broadcast_mode(region:Region):
                 return path_length
             else:
                 for instruction in ['U', 'D', 'L', 'R']:
-                    new_robot_locations = tuple(move_robot(region, i, j, instruction)
+                    new_robot_locations = tuple(move_robot(region, i, j, 1, instruction)
                                             for (i, j) in robot_locations)
                     if not new_robot_locations in visited:
                         new_queue.add(new_robot_locations)
@@ -62,28 +64,32 @@ def find_shelter_broadcast_mode(region:Region):
 
     raise Exception("One or more robots could not find a shelter.")
 
-def move_robot(region:str, i:int, j:int, instruction:str):
+def move_robot(region:str, i:int, j:int, distance:int, instruction:str):
     match instruction:
-        case 'U':
-            if region[i-1][j] == '#':
-                return (i, j)
+        case 'U': 
+            sightline = list(region[i-1::-1, j][:distance])
+            if '#' in sightline:
+                return (i-sightline.index('#'), j)
             else:
-                return (i-1, j)
+                return (i-distance, j)
         case 'D':
-            if region[i+1][j] == '#':
-                return (i, j)
+            sightline = list(region[i+1:, j][:distance])
+            if '#' in sightline:
+                return (i+sightline.index('#'), j)
             else:
-                return (i+1, j)
+                return (i+distance, j)
         case 'L':
-            if region[i][j-1] == '#':
-                return (i, j)
+            sightline = list(region[i, j-1::-1][:distance])
+            if '#' in sightline:
+                return (i, j - sightline.index('#'))
             else:
-                return (i, j-1)
+                return (i, j-distance)
         case 'R':
-            if region[i][j+1] == '#':
-                return (i, j)
+            sightline = list(region[i, j+1:][:distance])
+            if region[i, j+1] == '#':
+                return (i, j + sightline.index('#'))
             else:
-                return (i, j+1)
+                return (i, j+distance)
         case _:
             raise Exception(f"Instruction '{instruction}' is invalid.")
 
