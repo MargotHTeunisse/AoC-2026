@@ -41,7 +41,14 @@ def find_shelter(region:Region,
     raise Exception("No shelter could be found.")
 
 def main():
-    pass
+    region_data = read_regions("day10/data/input.txt")
+
+    part1_result = 1
+    for region in region_data:
+        part1_result *= sum([find_shelter(region, robot_location)
+                             for robot_location in find_robots(region)])
+    print(
+    f"(Part 1) The product of the minimum instructions for each region is {part1_result}.")
 
 if __name__ == "__main__":
     sys.exit(main())
