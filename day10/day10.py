@@ -40,6 +40,9 @@ def find_shelter(region:Region,
 
     raise Exception("No shelter could be found.")
 
+def find_shelter_broadcast_mode(region:Region):
+    pass
+
 def main():
     region_data = read_regions("day10/data/input.txt")
 

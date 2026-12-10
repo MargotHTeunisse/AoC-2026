@@ -30,3 +30,11 @@ class TestDay10:
         shortest_path = day10.find_shelter(region, robot_location)
 
         assert shortest_path == expected
+
+    def test_can_find_shortest_path_in_broadcast_mode(self):
+        region = day10.read_regions("day10/data/test_data.txt")[0]
+
+        shortest_path = day10.find_shelter_broadcast_mode(region)
+
+        assert shortest_path == 21
+ 
