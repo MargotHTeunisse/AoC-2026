@@ -3,8 +3,9 @@ import sys
 import numpy as np
 
 Coordinate = tuple[int, int]
+Region = list[list[str]]
 
-def read_regions(filename:str)  -> np.typing.ArrayLike:
+def read_regions(filename:str)  -> list[Region]:
     regions = [[]]
     with open(filename) as file:
         for line in file:
@@ -15,9 +16,24 @@ def read_regions(filename:str)  -> np.typing.ArrayLike:
                 regions[-1].append([char for char in row])
     return regions
 
-def find_shelter(region:np.typing.ArrayLike,
-                 robot_locationD:Coordinate) -> int:
-    pass
+def find_shelter(region:Region,
+                 robot_location:Coordinate) -> int:
+    queue = {robot_location}
+    visited = set()
+    path_length = 0
+    while any(queue):
+        new_queue = set()
+        visited |= queue
+        for (i, j) in queue:
+            if region[i][j] == 'S':
+                return path_length
+            else:
+                new_queue |= {(p, q) for (p, q) in [(i-1, j), (i+1, j), (i, j-1), (i, j+1)]
+                              if region[p][q] != '#' and (p, q) not in visited}
+        path_length += 1
+        queue = new_queue
+
+    raise Exception("No shelter could be found.")
 
 def main():
     pass

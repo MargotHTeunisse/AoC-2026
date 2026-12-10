@@ -6,7 +6,7 @@ import pytest
 
 class TestDay10:
     def test_can_read_out_correct_number_of_regions(self):
-        regions: list[np.typing.ArrayLike] = day10.read_regions(
+        regions: list[day10.Region] = day10.read_regions(
             "day10/data/test_data.txt")
 
         assert len(regions) == 3
@@ -16,7 +16,7 @@ class TestDay10:
         ((1, 7), 8),
         ((1, 13), 12)
     ])
-    def test_can_find_shortest_path_to_shelter(self, robot_location:tuple[int, int],
+    def test_can_find_shortest_path_to_shelter(self, robot_location:day10.Coordinate,
                                                expected:int):
         region = day10.read_regions("day10/data/test_data.txt")[0]
 
