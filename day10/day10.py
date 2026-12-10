@@ -41,7 +41,51 @@ def find_shelter(region:Region,
     raise Exception("No shelter could be found.")
 
 def find_shelter_broadcast_mode(region:Region):
-    pass
+    queue = {tuple(coord
+                   for coord in find_robots(region))}
+    visited = set()
+    path_length = 0
+    while any(queue):
+        new_queue = set()
+        visited |= queue
+        for robot_locations in queue:
+            if all([region[i][j] == 'S' for (i, j) in robot_locations]):
+                return path_length
+            else:
+                for instruction in ['U', 'D', 'L', 'R']:
+                    new_robot_locations = tuple(move_robot(region, i, j, instruction)
+                                            for (i, j) in robot_locations)
+                    if not new_robot_locations in visited:
+                        new_queue.add(new_robot_locations)
+        path_length += 1
+        queue = new_queue
+
+    raise Exception("One or more robots could not find a shelter.")
+
+def move_robot(region:str, i:int, j:int, instruction:str):
+    match instruction:
+        case 'U':
+            if region[i-1][j] == '#':
+                return (i, j)
+            else:
+                return (i-1, j)
+        case 'D':
+            if region[i+1][j] == '#':
+                return (i, j)
+            else:
+                return (i+1, j)
+        case 'L':
+            if region[i][j-1] == '#':
+                return (i, j)
+            else:
+                return (i, j-1)
+        case 'R':
+            if region[i][j+1] == '#':
+                return (i, j)
+            else:
+                return (i, j+1)
+        case _:
+            raise Exception(f"Instruction '{instruction}' is invalid.")
 
 def main():
     region_data = read_regions("day10/data/input.txt")
