@@ -31,10 +31,15 @@ class TestDay10:
 
         assert shortest_path == expected
 
-    def test_can_find_shortest_path_in_broadcast_mode(self):
-        region = day10.read_regions("day10/data/test_data.txt")[0]
+    @pytest.mark.parametrize("region_index,expected", [
+        (0, 21),
+        (1, 16),
+        (2, 34)
+    ])
+    def test_can_find_shortest_path_in_broadcast_mode(self, region_index:int, expected:int):
+        region = day10.read_regions("day10/data/test_data.txt")[region_index]
 
         shortest_path = day10.find_shelter_broadcast_mode(region)
 
-        assert shortest_path == 21
+        assert shortest_path == expected
  
