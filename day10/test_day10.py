@@ -11,6 +11,13 @@ class TestDay10:
 
         assert len(regions) == 3
 
+    def test_can_find_robots_in_region(self):
+        region = day10.read_regions("day10/data/test_data.txt")[0]
+
+        robots: set[day10.Coordinate] = day10.find_robots(region)
+
+        assert robots == {(1, 1), (1, 7), (1, 13)}
+
     @pytest.mark.parametrize("robot_location,expected", [
         ((1, 1), 8),
         ((1, 7), 8),

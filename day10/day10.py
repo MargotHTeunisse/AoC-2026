@@ -16,6 +16,11 @@ def read_regions(filename:str)  -> list[Region]:
                 regions[-1].append([char for char in row])
     return regions
 
+def find_robots(region:Region):
+    return {(i, j) for i in range(len(region))
+            for j in range(len(region[0]))
+            if region[i][j] == '@'}
+
 def find_shelter(region:Region,
                  robot_location:Coordinate) -> int:
     queue = {robot_location}
