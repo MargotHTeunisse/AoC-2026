@@ -32,6 +32,14 @@ def accumulate(accumulator_instructions:list[str], item_number:int) -> int:
         acc.process(instruction)
     return acc.value
 
+def invert(instruction:str, lower_bound:int, upper_bound:int):
+    id_ranges = set()
+    match = Accumulator.pattern.match(instruction)
+    if match:
+        return id_ranges
+
+    raise Exception(f"Instruction {instruction} does not match any pattern.")
+
 def inverse_accumulate(accumulator_instructions:list[str], location_id:int) -> set[int]:
     pass
 
