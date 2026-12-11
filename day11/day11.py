@@ -2,7 +2,7 @@ import sys
 import re
 
 class Accumulator:
-    pattern = re.compile("acc = (?:(\\d+) - acc|acc \+ (-?\\d+))")
+    pattern = re.compile("acc = (?:(\\d+) - acc|acc \+ (-?\\d+))(?: if acc ([<>]) (\d+))?")
 
     def __init__(self, starting_value:int):
         self.value = starting_value
@@ -11,10 +11,14 @@ class Accumulator:
         match = self.pattern.match(instruction)
         if match:
             groups = match.groups()
+            result = self.value
             if groups[0]:
-                self.value = int(groups[0]) - self.value
+                result = int(groups[0]) - self.value
             else:
-                self.value += int(groups[1])
+                result += int(groups[1])
+            if groups[2] == None or (groups[2] == '<' and self.value < int(groups[3])
+            or groups[2] == '>' and self.value > int(groups[3])):
+                self.value = result
         else:
             raise Exception(f"Instruction {instruction} does not match any pattern.")
         
