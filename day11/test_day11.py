@@ -61,7 +61,7 @@ class TestDay11:
     def test_can_combine_ranges(self):
         ranges = {(1, 1), (2, 2), (3, 3), (5, 7)}
 
-        day11.combine_ranges(ranges)
+        ranges = day11.combine_ranges(ranges)
         
         assert ranges == {(1, 3), (5, 7)}
 

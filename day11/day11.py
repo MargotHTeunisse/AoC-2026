@@ -65,29 +65,28 @@ def invert(instruction:str, lower_bound:int, upper_bound:int) -> set[tuple[int, 
 
 def combine_ranges(ranges:set[tuple[int, int]]):
     sorted_ranges = sorted(ranges)
-    starting_index = 1
-    while True:
-        changed = False
-        for i in range(starting_index, len(sorted_ranges)):
-            if sorted_ranges[i][0] == sorted_ranges[i-1][1] + 1:
-                ranges.remove(sorted_ranges[i-1])
-                ranges.remove(sorted_ranges[i])
-                ranges.add((sorted_ranges[i-1][0], sorted_ranges[i][1]))
-                sorted_ranges = sorted(ranges)
-                changed = True
-                starting_index = i
-                break
-        if not changed:
-            break
+    i = 1
+    while i < len(sorted_ranges):
+        if sorted_ranges[i][0] == sorted_ranges[i-1][1] + 1:
+            sorted_ranges.insert(i-1, (sorted_ranges[i-1][0], sorted_ranges[i][1]))
+            sorted_ranges.remove(sorted_ranges[i+1])
+            sorted_ranges.remove(sorted_ranges[i])
+        else:
+            i += 1
+    return set(sorted_ranges)
 
 def inverse_accumulate(accumulator_instructions:list[str], item_number:int) -> set[int]:
     queue = {(item_number, item_number)}
-    for instruction in accumulator_instructions[::-1]:
+    for i, instruction in enumerate(accumulator_instructions[::-1]):
         location_ids = set()
         for lower_bound, upper_bound in queue:
             location_ids|= invert(instruction, lower_bound, upper_bound)
-        combine_ranges(location_ids)
+        # If there is a conditional, try to combine ranges;
+        # without a conditional it's just a shift.
+        if ">" in instruction or "<" in instruction:
+            location_ids = combine_ranges(location_ids)
         queue = location_ids
+        print(f"{i}. {instruction}; {len(queue)} ranges")
     return location_ids
 
 def main():
