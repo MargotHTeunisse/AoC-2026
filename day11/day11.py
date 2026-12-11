@@ -2,7 +2,7 @@ import sys
 import re
 
 class Accumulator:
-    pattern = re.compile("acc = (?:(\\d+) - acc|acc \+ (-?\\d+))(?: if acc ([<>]) (\d+))?")
+    pattern = re.compile("acc = (?:(-?\\d+) - acc|acc \\+ (-?\\d+))(?: if acc ([<>]) (-?\\d+))?")
 
     def __init__(self, starting_value:int):
         self.value = starting_value
