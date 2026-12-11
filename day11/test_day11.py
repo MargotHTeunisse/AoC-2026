@@ -20,7 +20,8 @@ class TestDay11:
         (100, "acc = acc + 10 if acc < 100", 100),
         (90, "acc = acc + 10 if acc > 90", 90),
         (100, "acc = acc + 10 if acc > 90", 110),
-        (-100, "acc = acc + 10 if acc > -90", -100)
+        (-100, "acc = acc + 10 if acc > -90", -100),
+        (8, "acc = -93 - acc", -101)
     ])
     def test_accumulator_can_process_single_instruction(self,
                                                         starting_value:int,
