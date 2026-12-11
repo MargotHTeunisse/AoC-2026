@@ -63,16 +63,32 @@ def invert(instruction:str, lower_bound:int, upper_bound:int) -> set[tuple[int, 
 
     raise Exception(f"Instruction {instruction} does not match any pattern.")
 
+def combine_ranges(ranges:set[tuple[int, int]]):
+    sorted_ranges = sorted(ranges)
+    starting_index = 1
+    while True:
+        changed = False
+        for i in range(starting_index, len(sorted_ranges)):
+            if sorted_ranges[i][0] == sorted_ranges[i-1][1] + 1:
+                ranges.remove(sorted_ranges[i-1])
+                ranges.remove(sorted_ranges[i])
+                ranges.add((sorted_ranges[i-1][0], sorted_ranges[i][1]))
+                sorted_ranges = sorted(ranges)
+                changed = True
+                starting_index = i
+                break
+        if not changed:
+            break
+
 def inverse_accumulate(accumulator_instructions:list[str], item_number:int) -> set[int]:
     queue = {(item_number, item_number)}
     for instruction in accumulator_instructions[::-1]:
         location_ids = set()
         for lower_bound, upper_bound in queue:
             location_ids|= invert(instruction, lower_bound, upper_bound)
+        combine_ranges(location_ids)
         queue = location_ids
     return location_ids
-        
-
 
 def main():
     accumulator_instructions = read_instructions("day11/data/input.txt")

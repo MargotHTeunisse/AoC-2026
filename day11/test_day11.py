@@ -58,12 +58,20 @@ class TestDay11:
 
         assert item_numbers == expected
 
+    def test_can_combine_ranges(self):
+        ranges = {(1, 1), (2, 2), (3, 3), (5, 7)}
+
+        day11.combine_ranges(ranges)
+        
+        assert ranges == {(1, 3), (5, 7)}
+
     def test_can_process_inversed_accumulator_instructions(self):
         instructions: list[str] = day11.read_instructions("day11/data/test_data.txt")
 
         item_numbers = day11.inverse_accumulate(instructions, 2026)
 
-        assert {lower_bound for lower_bound, _ in item_numbers} == {
-            412, 415, 416, 421, 422, 423, 424, 429, 430, 433, 438, 441, 442, 447,
-            448, 449, 450, 455, 456, 459, 460, 463, 464, 469, 470, 471, 472, 477,
-            478, 481, 486, 489, 490, 495, 496, 497, 498, 503, 504, 507}
+        assert item_numbers == {
+            (412, 412), (415, 416), (421, 424), (429, 430), (433, 433), (438, 438),
+            (441, 442), (447, 450), (455, 456), (459, 460), (463, 464), (469, 472),
+            (477, 478), (481, 481), (486, 486), (489, 490), (495, 498), (503, 504),
+            (507, 507)}
