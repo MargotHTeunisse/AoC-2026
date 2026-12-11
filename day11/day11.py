@@ -54,8 +54,16 @@ def invert(instruction:str, location_id) -> set[int]:
 
     raise Exception(f"Instruction {instruction} does not match any pattern.")
 
-def inverse_accumulate(accumulator_instructions:list[str], location_id:int) -> set[int]:
-    pass
+def inverse_accumulate(accumulator_instructions:list[str], starting_id:int) -> set[int]:
+    queue = {starting_id}
+    for instruction in accumulator_instructions[::-1]:
+        item_numbers = set()
+        for location_id in queue:
+            item_numbers |= invert(instruction, location_id)
+        queue = item_numbers
+    return item_numbers
+        
+
 
 def main():
     accumulator_instructions = read_instructions("day11/data/input.txt")
