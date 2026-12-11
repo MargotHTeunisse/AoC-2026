@@ -33,7 +33,9 @@ def accumulate(accumulator_instructions:list[str], item_number:int) -> int:
     return acc.value
 
 def main():
-    pass
+    accumulator_instructions = read_instructions("day11/data/input.txt")
+
+    print(f"(Part 1) The location ID is {accumulate(accumulator_instructions, 2026)}.")
 
 if __name__ == "__main__":
     sys.exit(main())
