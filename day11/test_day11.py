@@ -1,5 +1,7 @@
 import day11
 
+import pytest
+
 class TestDay11:
     def test_can_read_accumulator_instructions(self):
         instructions: list[str] = day11.read_instructions("day11/data/test_data.txt")
@@ -11,9 +13,23 @@ class TestDay11:
 
         assert len(instructions) == 12
 
+    @pytest.mark.parametrize("starting_value,instruction,expected", [
+        (11, "acc = acc + -3", 8),
+        (8, "acc = 93 - acc", 85)
+    ])
+    def test_accumulator_can_process_single_instruction(self,
+                                                        starting_value:int,
+                                                        instruction:str,
+                                                        expected:int):
+        acc = day11.Accumulator(starting_value)
+
+        acc.process(instruction)
+
+        assert acc.value == expected
+
     def test_can_process_accumulator_instructions(self):
         instructions: list[str] = day11.read_instructions("day11/data/test_data.txt")
 
-        location_id = day11.process(instructions, 2026)
+        location_id = day11.accumulate(instructions, 2026)
 
         assert location_id == 3545
