@@ -36,6 +36,10 @@ def invert(instruction:str, lower_bound:int, upper_bound:int):
     id_ranges = set()
     match = Accumulator.pattern.match(instruction)
     if match:
+        groups = match.groups()
+        if groups[1] and not groups[2]:
+            id_ranges.add((lower_bound - int(groups[1]),
+                           upper_bound - int(groups[1])))
         return id_ranges
 
     raise Exception(f"Instruction {instruction} does not match any pattern.")
