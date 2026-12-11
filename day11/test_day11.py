@@ -15,7 +15,11 @@ class TestDay11:
 
     @pytest.mark.parametrize("starting_value,instruction,expected", [
         (11, "acc = acc + -3", 8),
-        (8, "acc = 93 - acc", 85)
+        (8, "acc = 93 - acc", 85),
+        (90, "acc = acc + 10 if acc < 100", 100),
+        (100, "acc = acc + 10 if acc < 100", 100),
+        (90, "acc = acc + 10 if acc > 90", 90),
+        (100, "acc = acc + 10 if acc > 90", 110)
     ])
     def test_accumulator_can_process_single_instruction(self,
                                                         starting_value:int,
