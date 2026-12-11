@@ -44,7 +44,8 @@ class TestDay11:
         ("acc = acc + -3", 8, {11}),
         ("acc = 93 - acc", 85, {8}),
         ("acc = acc + 10 if acc < 100", 100, {90, 100}),
-        ("acc = acc + -10 if acc > 90", 90, {90, 100})
+        ("acc = acc + -10 if acc > 90", 90, {90, 100}),
+        ("acc = -93 - acc if acc > 0", -100, {-100, 7}),
     ])
     def test_can_process_single_inverted_instruction(self, instruction:str,
                                                      location_id:int,
