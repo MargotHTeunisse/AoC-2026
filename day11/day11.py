@@ -27,7 +27,10 @@ def read_instructions(filename:str) -> list[str]:
     return [line.strip("\n") for line in open(filename)]
 
 def accumulate(accumulator_instructions:list[str], item_number:int) -> int:
-    pass
+    acc = Accumulator(item_number)
+    for instruction in accumulator_instructions:
+        acc.process(instruction)
+    return acc.value
 
 def main():
     pass
