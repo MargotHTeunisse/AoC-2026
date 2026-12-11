@@ -40,18 +40,20 @@ class TestDay11:
 
         assert location_id == 3545
 
-    @pytest.mark.parametrize("instruction,location_id,expected", [
-        ("acc = acc + -3", 8, {11}),
-        ("acc = 93 - acc", 85, {8}),
-        ("acc = acc + 10 if acc < 100", 100, {90, 100}),
-        ("acc = acc + -10 if acc > 90", 90, {90, 100}),
-        ("acc = -93 - acc if acc > 0", -100, {-100, 7}),
+    @pytest.mark.parametrize("instruction,lower_bound,upper_bound,expected", [
+        ("acc = acc + -3", 8, 8, {(11, 11)}),
+        ("acc = 93 - acc", 85, 85, {(8, 8)}),
+        ("acc = acc + 10 if acc < 100", 100, 100, {(90, 90), (100, 100)}),
+        ("acc = acc + -10 if acc > 90", 90, 90, {(90, 90), (100, 100)}),
+        ("acc = -93 - acc if acc > 0", -100, -100, {(-100, -100), (7, 7)}),
+        ("acc = acc + -8 if acc > 1554", 1553, 1553, {(1553, 1553), (1561, 1561)})
     ])
     def test_can_process_single_inverted_instruction(self, instruction:str,
-                                                     location_id:int,
+                                                     lower_bound:int,
+                                                     upper_bound:int,
                                                      expected:set[int]):
         item_numbers: set[int] = day11.invert(
-            instruction, location_id
+            instruction, lower_bound, upper_bound
         )
 
         assert item_numbers == expected
@@ -61,6 +63,7 @@ class TestDay11:
 
         item_numbers = day11.inverse_accumulate(instructions, 2026)
 
-        assert item_numbers == {412, 415, 416, 421, 422, 423, 424, 429, 430, 433, 438, 441, 442, 447,
-448, 449, 450, 455, 456, 459, 460, 463, 464, 469, 470, 471, 472, 477,
-478, 481, 486, 489, 490, 495, 496, 497, 498, 503, 504, 507}
+        assert {lower_bound for lower_bound, _ in item_numbers} == {
+            412, 415, 416, 421, 422, 423, 424, 429, 430, 433, 438, 441, 442, 447,
+            448, 449, 450, 455, 456, 459, 460, 463, 464, 469, 470, 471, 472, 477,
+            478, 481, 486, 489, 490, 495, 496, 497, 498, 503, 504, 507}

@@ -32,36 +32,45 @@ def accumulate(accumulator_instructions:list[str], item_number:int) -> int:
         acc.process(instruction)
     return acc.value
 
-def invert(instruction:str, location_id) -> set[int]:
+def invert(instruction:str, lower_bound:int, upper_bound:int) -> set[tuple[int, int]]:
     match = Accumulator.pattern.match(instruction)
     item_numbers = set()
     if match:
         groups = match.groups()
-        if (groups[2] == '<' and location_id >= int(groups[3])
-            or groups[2] == '>' and location_id <= int(groups[3])):
-            item_numbers.add(location_id)
+        if groups[2] == '<' and upper_bound >= int(groups[3]):
+            item_numbers.add((max(lower_bound, int(groups[3])), upper_bound))
+        if groups[2] == '>' and lower_bound <= int(groups[3]):
+            item_numbers.add((lower_bound, min(upper_bound, int(groups[3]))))
         if groups[1]:
-            if (not groups[2] 
-                or groups[2] == '<' and location_id - int(groups[1]) < int(groups[3])
-                or groups[2] == '>' and location_id - int(groups[1]) > int(groups[3])):
-                item_numbers.add(location_id - int(groups[1]))
+            if not groups[2]:
+                item_numbers.add((lower_bound - int(groups[1]), upper_bound - int(groups[1])))
+            if groups[2] == '<' and lower_bound - int(groups[1]) < int(groups[3]):
+                item_numbers.add((lower_bound - int(groups[1]),
+                                    min(upper_bound - int(groups[1]), int(groups[3]))))
+            if groups[2] == '>' and upper_bound - int(groups[1]) > int(groups[3]):
+                item_numbers.add((max(lower_bound - int(groups[1]), int(groups[3])) ,
+                                  upper_bound - int(groups[1])))
         if groups[0]:
-            if (not groups[2] 
-                or groups[2] == '<' and int(groups[0]) - location_id < int(groups[3])
-                or groups[2] == '>' and int(groups[0]) - location_id > int(groups[3])):
-                item_numbers.add(int(groups[0]) - location_id)
+            if not groups[2]:
+                item_numbers.add((int(groups[0]) - upper_bound, int(groups[0]) - lower_bound))
+            if groups[2] == '<' and int(groups[0]) - upper_bound < int(groups[3]):
+                item_numbers.add((int(groups[0]) - upper_bound,
+                                  min(int(groups[0]) - lower_bound, int(groups[3]))))
+            if groups[2] == '>' and int(groups[0]) - lower_bound > int(groups[3]):
+                item_numbers.add((max(int(groups[0]) - upper_bound, int(groups[3])),
+                                  int(groups[0]) - lower_bound))
         return item_numbers
 
     raise Exception(f"Instruction {instruction} does not match any pattern.")
 
-def inverse_accumulate(accumulator_instructions:list[str], starting_id:int) -> set[int]:
-    queue = {starting_id}
+def inverse_accumulate(accumulator_instructions:list[str], item_number:int) -> set[int]:
+    queue = {(item_number, item_number)}
     for instruction in accumulator_instructions[::-1]:
-        item_numbers = set()
-        for location_id in queue:
-            item_numbers |= invert(instruction, location_id)
-        queue = item_numbers
-    return item_numbers
+        location_ids = set()
+        for lower_bound, upper_bound in queue:
+            location_ids|= invert(instruction, lower_bound, upper_bound)
+        queue = location_ids
+    return location_ids
         
 
 
@@ -69,6 +78,9 @@ def main():
     accumulator_instructions = read_instructions("day11/data/input.txt")
 
     print(f"(Part 1) The location ID is {accumulate(accumulator_instructions, 2026)}.")
+
+    print(f"(Part 2) The item number 2026 produces \
+           {len(inverse_accumulate(accumulator_instructions, 2026))} location ids.")
 
 if __name__ == "__main__":
     sys.exit(main())
