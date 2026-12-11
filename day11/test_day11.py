@@ -39,3 +39,12 @@ class TestDay11:
         location_id = day11.accumulate(instructions, 2026)
 
         assert location_id == 3545
+
+    def test_can_process_inversed_accumulator_instructions(self):
+        instructions: list[str] = day11.read_instructions("day11/data/test_data.txt")
+
+        item_numbers = day11.inverse_accumulate(instructions, 2026)
+
+        assert item_numbers == {412, 415, 416, 421, 422, 423, 424, 429, 430, 433, 438, 441, 442, 447,
+448, 449, 450, 455, 456, 459, 460, 463, 464, 469, 470, 471, 472, 477,
+478, 481, 486, 489, 490, 495, 496, 497, 498, 503, 504, 507}

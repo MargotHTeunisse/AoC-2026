@@ -32,6 +32,9 @@ def accumulate(accumulator_instructions:list[str], item_number:int) -> int:
         acc.process(instruction)
     return acc.value
 
+def inverse_accumulate(accumulator_instructions:list[str], location_id:int) -> set[int]:
+    pass
+
 def main():
     accumulator_instructions = read_instructions("day11/data/input.txt")
 
