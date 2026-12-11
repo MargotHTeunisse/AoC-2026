@@ -34,27 +34,20 @@ def accumulate(accumulator_instructions:list[str], item_number:int) -> int:
 
 def invert(instruction:str, location_id) -> set[int]:
     match = Accumulator.pattern.match(instruction)
+    item_numbers = set()
     if match:
         groups = match.groups()
         if groups[1]:
-            if not groups[2]:
-                return {location_id - int(groups[1])}
-            if groups[2] == '<':
-                item_numbers = set()
-                if location_id >= int(groups[3]):
-                    item_numbers.add(location_id)
-                if location_id - int(groups[1]) < int(groups[3]):
-                    item_numbers.add(location_id - int(groups[1]))
-                return item_numbers
-            if groups[2] == '>':
-                item_numbers = set()
-                if location_id <= int(groups[3]):
-                    item_numbers.add(location_id)
-                if location_id - int(groups[1]) > int(groups[3]):
-                    item_numbers.add(location_id - int(groups[1]))
-                return item_numbers
+            if (not groups[2] 
+                or groups[2] == '<' and location_id - int(groups[1]) < int(groups[3])
+                or groups[2] == '>' and location_id - int(groups[1]) > int(groups[3])):
+                item_numbers.add(location_id - int(groups[1]))
+            if (groups[2] == '<' and location_id >= int(groups[3])
+                or groups[2] == '>' and location_id <= int(groups[3])):
+                item_numbers.add(location_id)
         if groups[0] and not groups[2]:
-            return {int(groups[0]) - location_id}
+            item_numbers.add(int(groups[0]) - location_id)
+        return item_numbers
 
     raise Exception(f"Instruction {instruction} does not match any pattern.")
 
