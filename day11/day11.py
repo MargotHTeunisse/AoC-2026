@@ -94,8 +94,11 @@ def main():
 
     print(f"(Part 1) The location ID is {accumulate(accumulator_instructions, 2026)}.")
 
+    num_ids = sum({upper_bound - lower_bound + 1
+                   for upper_bound, lower_bound 
+                   in inverse_accumulate(accumulator_instructions, 2026)})
     print(f"(Part 2) The item number 2026 produces \
-           {len(inverse_accumulate(accumulator_instructions, 2026))} location ids.")
+           {num_ids} location ids.")
 
 if __name__ == "__main__":
     sys.exit(main())
