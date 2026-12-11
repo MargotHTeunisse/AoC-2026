@@ -40,14 +40,19 @@ class TestDay11:
 
         assert location_id == 3545
 
-    def test_can_process_single_inverted_instruction(self):
-        instruction = "acc = acc + -3"
-
+    @pytest.mark.parametrize("instruction,lower_bound,upper_bound,expected", [
+        ("acc = acc + -3", 8, 9, {(11, 12)}),
+        ("acc = 93 - acc", 85, 86, {(8, 9)})
+    ])
+    def test_can_process_single_inverted_instruction(self, instruction:str,
+                                                     lower_bound:int,
+                                                     upper_bound:int,
+                                                     expected:set[tuple[int, int]]):
         id_ranges: set[tuple[int, int]] = day11.invert(
-            instruction, 8, 9
+            instruction, lower_bound, upper_bound
         )
 
-        assert id_ranges == {(11, 12)}
+        assert id_ranges == expected
 
     def test_can_process_inversed_accumulator_instructions(self):
         instructions: list[str] = day11.read_instructions("day11/data/test_data.txt")

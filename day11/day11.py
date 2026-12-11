@@ -40,6 +40,9 @@ def invert(instruction:str, lower_bound:int, upper_bound:int):
         if groups[1] and not groups[2]:
             id_ranges.add((lower_bound - int(groups[1]),
                            upper_bound - int(groups[1])))
+        if groups[0] and not groups[2]:
+            id_ranges.add((int(groups[0]) - upper_bound + 1,
+                           int(groups[0]) - lower_bound + 1))
         return id_ranges
 
     raise Exception(f"Instruction {instruction} does not match any pattern.")
