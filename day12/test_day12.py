@@ -27,11 +27,12 @@ class TestDay12:
                                                          expected:int):
         room_data = day12.read_room_data("day12/data/test_data.txt")
 
-        shortest_path = day12.find_shortest_path(room_data, room=room,
+        shortest_paths: dict[tuple[int, int]:int] = \
+            day12.find_shortest_paths(room_data, room=room,
                                                   recursive_expansions=0,
                                                  source=source, target=target)
 
-        assert shortest_path == expected
+        assert shortest_paths.pop((2, 2)) == expected
 
     @pytest.mark.parametrize("room,source,target", [
         ('t', 'L', 'U'),
@@ -47,11 +48,12 @@ class TestDay12:
     def test_cannot_determine_shortest_path_if_blocked(self, room:str, source:str, target:str):
         room_data = day12.read_room_data("day12/data/test_data.txt")
 
-        shortest_path = day12.find_shortest_path(room_data, room='t',
+        shortest_paths: dict[tuple[int, int]:int] = \
+            day12.find_shortest_paths(room_data, room='t',
                                                   recursive_expansions=0,
                                                  source='L', target='U')
 
-        assert shortest_path == None
+        assert shortest_paths == {}
 
     @pytest.mark.parametrize("recursive_expansions,expected", [
         (1, 40),
@@ -62,7 +64,7 @@ class TestDay12:
                                     expected:int):
         room_data = day12.read_room_data("day12/data/test_data.txt")
 
-        shortest_path = day12.find_shortest_path(room_data, room='T',
+        shortest_path = day12.find_shortest_paths(room_data, room='T',
                             recursive_expansions=recursive_expansions,
                                                  source='L', target='R')
 

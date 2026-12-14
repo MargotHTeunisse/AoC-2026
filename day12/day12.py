@@ -31,7 +31,7 @@ def read_room_data(filename:str):
             np.array(room_data[current_room][mode])
     return room_data
 
-def find_shortest_path(room_data:dict[str, dict[str, Room]], room:str,
+def find_shortest_paths(room_data:dict[str, dict[str, Room]], room:str,
                        recursive_expansions:int,
                        source:str, target:str) -> (int | None):
     if recursive_expansions == 0:
@@ -39,6 +39,7 @@ def find_shortest_path(room_data:dict[str, dict[str, Room]], room:str,
             room_data[room]['mundane'],
             source, target
         )
+            
 
 def _find_starting_point(layout:Room, source:str):
     match source:
@@ -58,7 +59,9 @@ def _find_starting_point(layout:Room, source:str):
 def _find_shortest_path_mundane(layout:Room,
                                 source:str,
                                 target:str):
-    queue = {_find_starting_point(layout, source)}
+    paths = {}
+    starting_point = _find_starting_point(layout, source)
+    queue = {starting_point}
     path_length = 1
     visited = set()
     while any(queue):
@@ -69,7 +72,11 @@ def _find_shortest_path_mundane(layout:Room,
                 or (i == len(layout) - 1 and target == 'D')
                 or (j == 0 and target == 'L')
                 or (j == len(layout[0]) - 1 and target == 'R')):
-                return path_length             
+                    key = ((starting_point[0] if source in ['L', 'R'] 
+                              else starting_point[1]),
+                            (i if target in ['L', 'R'] else j))
+                    paths[key] = path_length
+                    return paths
             neighbours = set()
             if i > 0:
                 neighbours.add((i - 1, j))
@@ -84,6 +91,7 @@ def _find_shortest_path_mundane(layout:Room,
                           and (p, q) not in visited}
         queue = new_queue
         path_length += 1
+    return paths
 
 def main():
     pass
