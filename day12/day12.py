@@ -31,26 +31,34 @@ def read_room_data(filename:str):
             np.array(room_data[current_room][mode])
     return room_data
 
-
 def find_shortest_path(room_data:dict[str, dict[str, Room]], room:str,
                        recursive_expansions:int,
                        source:str, target:str) -> (int | None):
-    layout = room_data[room]['mundane']
-    starting_point = None
+    if recursive_expansions == 0:
+        return _find_shortest_path_mundane(
+            room_data[room]['mundane'],
+            source, target
+        )
+
+def _find_starting_point(layout:Room, source:str):
     match source:
         case 'L':
-            starting_point = (list(layout[:, 0]).index('.'), 0)
+            return (list(layout[:, 0]).index('.'), 0)
         case 'R':
-            starting_point = (list(layout[:, 0]).index('.'),
+            return (list(layout[:, 0]).index('.'),
                               len(layout[0])-1)
         case 'U':
-            starting_point = (0, list(layout[0]).index('.'))
+            return (0, list(layout[0]).index('.'))
         case 'D':
-            starting_point = (len(layout) - 1,
+            return (len(layout) - 1,
                               list(layout[0]).index('.'))
         case _:
             raise Exception(f"Source '{source}' is invalid.")
-    queue = {starting_point}
+
+def _find_shortest_path_mundane(layout:Room,
+                                source:str,
+                                target:str):
+    queue = {_find_starting_point(layout, source)}
     path_length = 1
     visited = set()
     while any(queue):
