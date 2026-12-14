@@ -53,12 +53,18 @@ class TestDay12:
 
         assert shortest_path == None
 
-    def test_can_determine_shortest_path_in_recursive_mode(self):
+    @pytest.mark.parametrize("recursive_expansions,expected", [
+        (1, 40),
+        (8, 19472200)
+    ])
+    def test_can_determine_shortest_path_in_recursive_mode(self,
+                                    recursive_expansions:int,
+                                    expected:int):
         room_data = day12.read_room_data("day12/data/test_data.txt")
 
         shortest_path = day12.find_shortest_path(room_data, room='T',
-                                                 recursive_expansions=8,
+                            recursive_expansions=recursive_expansions,
                                                  source='L', target='R')
 
-        assert shortest_path == 19472200
+        assert shortest_path == expected
 
