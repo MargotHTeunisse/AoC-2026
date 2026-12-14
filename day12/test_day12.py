@@ -12,16 +12,39 @@ class TestDay12:
 
         assert room_data[room][mode].shape == (5, 5)
 
-    def test_can_determine_shortest_path_in_mundane_mode(self):
+    @pytest.mark.parametrize("room,source,target,expected", [
+        ('T', 'L', 'U', 9),
+        ('T', 'L', 'R', 7),
+        ('T', 'L', 'D', 5),
+        ('T', 'U', 'D', 7),
+        ('T', 'D', 'R', 5),
+        ('t', 'L', 'D', 5),
+        ('t', 'U', 'R', 5),
+        ('2', 'L', 'U', 5),
+        ('2', 'D', 'R', 5)
+    ])
+    def test_can_determine_shortest_path_in_mundane_mode(self, room:str, source:str, target:str,
+                                                         expected:int):
         room_data = day12.read_room_data("day12/data/test_data.txt")
 
-        shortest_path = day12.find_shortest_path(room_data, room='T',
+        shortest_path = day12.find_shortest_path(room_data, room=room,
                                                   recursive_expansions=0,
-                                                 source='L', target='U')
+                                                 source=source, target=target)
 
-        assert shortest_path == 9
+        assert shortest_path == expected
 
-    def test_cannot_determine_shortest_path_if_blocked(self):
+    @pytest.mark.parametrize("room,source,target", [
+        ('t', 'L', 'U'),
+        ('t', 'D', 'R'),
+        ('9', 'U', 'R'),
+        ('9', 'U', 'D'),
+        ('9', 'U', 'L'),
+        ('9', 'R', 'L'),
+        ('9', 'R', 'D'),
+        ('2', 'L', 'D'),
+        ('2', 'U', 'R'),
+    ])
+    def test_cannot_determine_shortest_path_if_blocked(self, room:str, source:str, target:str):
         room_data = day12.read_room_data("day12/data/test_data.txt")
 
         shortest_path = day12.find_shortest_path(room_data, room='t',
