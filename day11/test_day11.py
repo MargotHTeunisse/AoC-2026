@@ -58,12 +58,15 @@ class TestDay11:
 
         assert item_numbers == expected
 
-    def test_can_combine_ranges(self):
-        ranges = [(1, 1), (2, 2), (3, 3), (5, 7)]
-
-        ranges = day11.combine_ranges(ranges)
+    @pytest.mark.parametrize("ranges,expected", [
+        ([(1, 1), (2, 2), (3, 3), (5, 7)], [(1, 3), (5, 7)]),
+        ([(-3, 7), (7, 10)], [(-3, 10)])
+    ])
+    def test_can_combine_ranges(self, ranges:list[tuple[int, int]],
+                                expected:list[tuple[int, int]]):
+        combined_ranges = day11.combine_ranges(ranges)
         
-        assert ranges == [(1, 3), (5, 7)]
+        assert combined_ranges == expected
 
     def test_can_process_inversed_accumulator_instructions(self):
         instructions: list[str] = day11.read_instructions("day11/data/test_data.txt")

@@ -67,7 +67,7 @@ def combine_ranges(ranges:set[tuple[int, int]]):
     sorted_ranges = sorted(ranges)
     i = 1
     while i < len(sorted_ranges):
-        if sorted_ranges[i][0] == sorted_ranges[i-1][1] + 1:
+        if  sorted_ranges[i][0] - sorted_ranges[i-1][1] <= 1:
             sorted_ranges.insert(i-1, (sorted_ranges[i-1][0], sorted_ranges[i][1]))
             sorted_ranges.remove(sorted_ranges[i+1])
             sorted_ranges.remove(sorted_ranges[i])
