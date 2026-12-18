@@ -69,7 +69,9 @@ class TestDay11:
 
     @pytest.mark.parametrize("ranges,expected", [
         ([(1, 1), (2, 2), (3, 3), (5, 7)], [(1, 3), (5, 7)]),
-        ([(-3, 7), (7, 10)], [(-3, 10)])
+        ([(-3, 7), (7, 10)], [(-3, 10)]),
+        ([(0, 5), (0, 5)], [(0, 5)]),
+        ([(0, 7), (3, 4)], [(0, 7)])
     ])
     def test_can_combine_ranges(self, ranges:list[tuple[int, int]],
                                 expected:list[tuple[int, int]]):
