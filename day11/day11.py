@@ -89,14 +89,18 @@ def inverse_accumulate(accumulator_instructions:list[str], item_number:int) -> s
         print(f"{i}. {instruction}; {len(queue)} ranges")
     return location_ids
 
+def determine_number_of_ids(ranges:list[tuple[int, int]]):
+    return sum([upper_bound - lower_bound + 1
+                   for lower_bound, upper_bound
+                   in ranges])
+
 def main():
     accumulator_instructions = read_instructions("day11/data/input.txt")
 
     print(f"(Part 1) The location ID is {accumulate(accumulator_instructions, 2026)}.")
 
-    num_ids = sum({upper_bound - lower_bound + 1
-                   for lower_bound, upper_bound
-                   in inverse_accumulate(accumulator_instructions, 2026)})
+    num_ids = determine_number_of_ids(
+        inverse_accumulate(accumulator_instructions, 2026))
     print(f"(Part 2) The item number 2026 produces {num_ids} location ids.")
 
 if __name__ == "__main__":
