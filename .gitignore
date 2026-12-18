@@ -11,3 +11,6 @@ wheels/
 
 # IDE files
 .vscode
+
+# Pytest coverage file (no harm in tracking this, but I prefer not to)
+.coverage
