@@ -46,7 +46,16 @@ class TestDay11:
         ("acc = acc + 10 if acc < 100", 100, 100, [(90, 90), (100, 100)]),
         ("acc = acc + -10 if acc > 90", 90, 90, [(90, 90), (100, 100)]),
         ("acc = -93 - acc if acc > 0", -100, -100, [(-100, -100), (7, 7)]),
-        ("acc = acc + -8 if acc > 1554", 1553, 1553, [(1553, 1553), (1561, 1561)])
+        ("acc = acc + -8 if acc > 1554", 1553, 1553, [(1553, 1553), (1561, 1561)]),
+        ("acc = acc + -4 if acc < 7", 0, 10, [(4, 10)]),
+        ("acc = acc + 3 if acc < 7", 0, 10, [(-3, 10)]),
+        ("acc = acc + 4 if acc > -7", -10, 0, [(-10, -4)]),
+        ("acc = acc + -3 if acc > -7", -10, 0, [(-10, 3)]),
+        ("acc = 10 - acc if acc > 7", 0, 7, [(0, 10)]),
+        ("acc = 10 - acc if acc > 7", 8, 10, []),
+        ("acc = 10 - acc if acc < 7", 8, 10, [(0, 2), (8, 10)]),
+        ("acc = 10 - acc if acc < 7", 0, 7, [(3, 7)]),
+        ("acc = 10 - acc if acc < 7", 0, 10, [(0, 10)])
     ])
     def test_can_process_single_inverted_instruction(self, instruction:str,
                                                      lower_bound:int,

@@ -59,7 +59,7 @@ def invert(instruction:str, lower_bound:int, upper_bound:int) -> set[tuple[int, 
             if groups[2] == '>' and int(groups[0]) - lower_bound > int(groups[3]):
                 item_numbers.add((max(int(groups[0]) - upper_bound, int(groups[3])),
                                   int(groups[0]) - lower_bound))
-        return sorted(item_numbers)
+        return combine_ranges(item_numbers)
 
     raise Exception(f"Instruction {instruction} does not match any pattern.")
 
@@ -86,7 +86,7 @@ def inverse_accumulate(accumulator_instructions:list[str], item_number:int) -> s
         if ">" in instruction or "<" in instruction:
             location_ids = combine_ranges(location_ids)
         queue = location_ids
-        print(f"{i}. {instruction}; {len(queue)} ranges")
+        print(f"{i}. {instruction}; {determine_number_of_ids(queue)} IDs")
     return location_ids
 
 def determine_number_of_ids(ranges:list[tuple[int, int]]):
