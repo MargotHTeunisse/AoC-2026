@@ -125,9 +125,9 @@ class TestDay9:
     def test_can_fully_repair_mainboard(self):
         damaged_mainboard = day9.read_mainboard("day9/data/damaged_mainboard_1.txt")
 
-        day9.repair(damaged_mainboard)
+        mainboard = day9.repair(damaged_mainboard)
 
         expected = day9.read_mainboard("day9/data/repaired_mainboard_1.txt")
-        assert all([damaged_mainboard[i][j] == expected[i][j]
+        assert all([mainboard[i][j] == expected[i][j]
                     for i in range(len(damaged_mainboard))
                     for j in range(len(damaged_mainboard[0]))])
