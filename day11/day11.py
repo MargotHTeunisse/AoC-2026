@@ -46,18 +46,18 @@ def invert(instruction:str, lower_bound:int, upper_bound:int) -> set[tuple[int, 
                 item_numbers.add((lower_bound - int(groups[1]), upper_bound - int(groups[1])))
             if groups[2] == '<' and lower_bound - int(groups[1]) < int(groups[3]):
                 item_numbers.add((lower_bound - int(groups[1]),
-                                    min(upper_bound - int(groups[1]), int(groups[3]))))
+                                    min(upper_bound - int(groups[1]), int(groups[3])-1)))
             if groups[2] == '>' and upper_bound - int(groups[1]) > int(groups[3]):
-                item_numbers.add((max(lower_bound - int(groups[1]), int(groups[3])) ,
+                item_numbers.add((max(lower_bound - int(groups[1]), int(groups[3])+1) ,
                                   upper_bound - int(groups[1])))
         if groups[0]:
             if not groups[2]:
                 item_numbers.add((int(groups[0]) - upper_bound, int(groups[0]) - lower_bound))
             if groups[2] == '<' and int(groups[0]) - upper_bound < int(groups[3]):
                 item_numbers.add((int(groups[0]) - upper_bound,
-                                  min(int(groups[0]) - lower_bound, int(groups[3]))))
+                                  min(int(groups[0]) - lower_bound, int(groups[3])-1)))
             if groups[2] == '>' and int(groups[0]) - lower_bound > int(groups[3]):
-                item_numbers.add((max(int(groups[0]) - upper_bound, int(groups[3])),
+                item_numbers.add((max(int(groups[0]) - upper_bound, int(groups[3])+1),
                                   int(groups[0]) - lower_bound))
         return combine_ranges(item_numbers)
 
@@ -100,8 +100,8 @@ def main():
 
     print(f"(Part 1) The location ID is {accumulate(accumulator_instructions, 2026)}.")
 
-    num_ids = determine_number_of_ids(
-        inverse_accumulate(accumulator_instructions, 2026))
+    ranges = inverse_accumulate(accumulator_instructions, 2026)
+    num_ids = determine_number_of_ids(ranges)
     print(f"(Part 2) The item number 2026 produces {num_ids} location ids.")
 
 if __name__ == "__main__":
