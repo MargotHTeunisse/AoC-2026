@@ -122,12 +122,36 @@ class TestDay9:
 
         assert printing_time == expected
 
-    def test_can_fully_repair_mainboard(self):
+    def test_can_identify_full_circuit(self):
+        mainboard = day9.read_mainboard("day9/data/repaired_mainboard_1.txt")
+
+        is_full_circuit = day9.is_full_circuit(mainboard)
+
+        assert is_full_circuit
+
+    def test_can_identify_damaged_circuit(self):
         damaged_mainboard = day9.read_mainboard("day9/data/damaged_mainboard_1.txt")
+
+        is_full_circuit = day9.is_full_circuit(damaged_mainboard)
+
+        assert not is_full_circuit
+
+    def test_can_identify_fragmented_circuit(self):
+        fragmented_mainboard = day9.read_mainboard("day9/data/fragmented_mainboard_1.txt")
+
+        is_full_circuit = day9.is_full_circuit(fragmented_mainboard)
+
+        assert not is_full_circuit
+
+    @pytest.mark.parametrize("index", [1, 2])
+    def test_can_fully_repair_mainboard(self, index:int):
+        damaged_mainboard = day9.read_mainboard(
+            f"day9/data/damaged_mainboard_{index}.txt")
 
         mainboard = day9.repair(damaged_mainboard)
 
-        expected = day9.read_mainboard("day9/data/repaired_mainboard_1.txt")
+        expected = day9.read_mainboard(
+            f"day9/data/repaired_mainboard_{index}.txt")
         assert all([mainboard[i][j] == expected[i][j]
                     for i in range(len(damaged_mainboard))
                     for j in range(len(damaged_mainboard[0]))])

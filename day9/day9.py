@@ -111,15 +111,45 @@ def repair_partial(damaged_mainboard:Mainboard) -> Mainboard:
 
     return mainboard
 
+def is_full_circuit(mainboard:Mainboard) -> bool:
+    if np.any(mainboard == '.'):
+        return False
+
+    circuit = np.where(mainboard != '#')
+    starting_point = (circuit[0][0], circuit[1][0])
+    queue = {starting_point}
+    visited = set()
+    while any(queue):
+        new_queue = set()
+        visited |= queue
+        for row, col in queue:
+            for outgoing, incoming, target in [
+                ('right', 'left', (row, col + 1)),
+                ('left', 'right', (row, col - 1)),
+                ('top', 'bot', (row - 1, col)),
+                ('bot', 'top', (row + 1, col))
+            ]:
+                if is_open(mainboard, row, col, outgoing) and target not in visited:
+                    if is_open(mainboard, *target, incoming):
+                        new_queue.add(target)
+                    else:
+                        raise Exception("Mainboard is invalid.")
+        queue = new_queue
+    return len(visited) == len(circuit[0])
+    
+
 def repair(damaged_mainboard:Mainboard) -> Mainboard:
     # Do a partial repair first; we don't need to consider rollbacks for this.
     mainboard = repair_partial(damaged_mainboard)
 
-    # Terminate if the partial repair fills in all remaining traces.
-    damaged = (mainboard == ".")
-    if not np.any(damaged):
+    # Terminate when a full circuit is found.
+    if is_full_circuit(mainboard):
         return mainboard
 
+    damaged = (mainboard == ".")
+    if not np.any(damaged):
+        raise Exception("Circuit is fragmented.")
+    
     row, col = np.where(damaged)[0][0], np.where(damaged)[1][0]
     for trace in  determine_repair(mainboard, row, col):
         try:
@@ -144,6 +174,10 @@ def main():
     partial_mainboard = repair_partial(damaged_mainboard)
     print("(Part 1) The printing time is",
           f" {determine_printing_time(partial_mainboard)} microseconds.")
+
+    full_mainboard = repair(damaged_mainboard)
+    print("(Part 2) The printing time is",
+          f" {determine_printing_time(full_mainboard)} microseconds.")
 
 if __name__ == "__main__":
     sys.exit(main())
