@@ -115,10 +115,21 @@ def repair(damaged_mainboard:Mainboard) -> Mainboard:
     # Do a partial repair first; we don't need to consider rollbacks for this.
     mainboard = repair_partial(damaged_mainboard)
 
-    # Fill in the remaining circuit.
+    # Terminate if the partial repair fills in all remaining traces.
+    damaged = (mainboard == ".")
+    if not np.any(damaged):
+        return mainboard
 
-    return mainboard
+    row, col = np.where(damaged)[0][0], np.where(damaged)[1][0]
+    for trace in  determine_repair(mainboard, row, col):
+        try:
+            mainboard[row, col] = trace
+            return repair(mainboard)
+        except Exception:
+            continue
 
+    raise Exception(f"No valid trace found for {row, col}.")
+    
 def determine_printing_time(mainboard:Mainboard) -> int:
     printing_times = {"|":2, "-":3, "F":5, "7":7, "L":11, "J":13}
     to_print = {(i, j) for i in range(len(mainboard))
