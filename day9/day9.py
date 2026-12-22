@@ -98,9 +98,11 @@ def _repair_from_queue(damaged_mainboard:Mainboard,
                  and mainboard[i, j] == '.'}
     return (True, mainboard, queue)
 
-def repair_partial(damaged_mainboard:Mainboard) -> Mainboard:
+def repair_partial(damaged_mainboard:Mainboard,
+                   queue:set[tuple[int, int]]=None) -> Mainboard:
     mainboard = damaged_mainboard
-    queue = {(i, j) for i in range(len(mainboard))
+    if queue == None:
+        queue = {(i, j) for i in range(len(mainboard))
              for j in range(len(mainboard[0]))
              if mainboard[i][j] == '.'}
     
@@ -138,7 +140,8 @@ def is_full_circuit(mainboard:Mainboard) -> bool:
     return len(visited) == len(circuit[0])
     
 
-def repair(damaged_mainboard:Mainboard) -> Mainboard:
+def repair(damaged_mainboard:Mainboard,
+           queue:set[tuple[int, int]]=None) -> Mainboard:
     # Do a partial repair first; we don't need to consider rollbacks for this.
     mainboard = repair_partial(damaged_mainboard)
 
@@ -154,7 +157,7 @@ def repair(damaged_mainboard:Mainboard) -> Mainboard:
     for trace in  determine_repair(mainboard, row, col):
         try:
             mainboard[row, col] = trace
-            return repair(mainboard)
+            return repair(mainboard, {(row, col)})
         except Exception:
             continue
 
