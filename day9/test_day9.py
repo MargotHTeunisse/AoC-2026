@@ -125,23 +125,27 @@ class TestDay9:
     def test_can_identify_full_circuit(self):
         mainboard = day9.read_mainboard("day9/data/repaired_mainboard_1.txt")
 
-        is_full_circuit = day9.is_full_circuit(mainboard)
+        full_circuit = day9.determine_circuit(mainboard,
+                                              row=0, col=0)
 
-        assert is_full_circuit
+        assert len(full_circuit) == np.sum(mainboard != '#')
 
     def test_can_identify_damaged_circuit(self):
         damaged_mainboard = day9.read_mainboard("day9/data/damaged_mainboard_1.txt")
 
-        is_full_circuit = day9.is_full_circuit(damaged_mainboard)
+        circuit = day9.determine_circuit(damaged_mainboard,
+                                         row=2, col=0)
 
-        assert not is_full_circuit
+        assert circuit == None
 
     def test_can_identify_fragmented_circuit(self):
         fragmented_mainboard = day9.read_mainboard("day9/data/fragmented_mainboard_1.txt")
 
-        is_full_circuit = day9.is_full_circuit(fragmented_mainboard)
+        fragmented_circuit = day9.determine_circuit(fragmented_mainboard,
+                                                    row=0, col=0)
 
-        assert not is_full_circuit
+        assert fragmented_circuit == {(0, 0), (0, 1), (0, 2),
+                                      (1, 0), (1, 1), (1, 2)}
 
     @pytest.mark.parametrize("index", [1, 2])
     def test_can_fully_repair_mainboard(self, index:int):

@@ -113,13 +113,8 @@ def repair_partial(damaged_mainboard:Mainboard,
 
     return mainboard
 
-def is_full_circuit(mainboard:Mainboard) -> bool:
-    if np.any(mainboard == '.'):
-        return False
-
-    circuit = np.where(mainboard != '#')
-    starting_point = (circuit[0][0], circuit[1][0])
-    queue = {starting_point}
+def determine_circuit(mainboard:Mainboard, row:int, col:int)-> set[tuple[int, int]] | None:
+    queue = {(row, col)}
     visited = set()
     while any(queue):
         new_queue = set()
@@ -131,14 +126,28 @@ def is_full_circuit(mainboard:Mainboard) -> bool:
                 ('top', 'bot', (row - 1, col)),
                 ('bot', 'top', (row + 1, col))
             ]:
+                if is_blocked(mainboard, row, col, outgoing):
+                    continue
                 if is_open(mainboard, row, col, outgoing) and target not in visited:
                     if is_open(mainboard, *target, incoming):
                         new_queue.add(target)
                     else:
                         raise Exception("Mainboard is invalid.")
+                if mainboard[*target] == '.':
+                    return
         queue = new_queue
-    return len(visited) == len(circuit[0])
-    
+    return visited
+
+def is_full_circuit(mainboard:Mainboard) -> bool:
+    if np.any(mainboard == '.'):
+        return False
+
+    traces = np.where(mainboard != '#')
+    row = traces[0][0]
+    col = traces[1][0]
+    circuit = determine_circuit(mainboard, row, col)
+
+    return len(circuit) == len(traces[0])
 
 def repair(damaged_mainboard:Mainboard,
            queue:set[tuple[int, int]]=None) -> Mainboard:
@@ -153,12 +162,14 @@ def repair(damaged_mainboard:Mainboard,
     if not np.any(damaged):
         raise Exception("Circuit is fragmented.")
     
-    row, col = np.where(damaged)[0][0], np.where(damaged)[1][0]
+    row, col = int(np.where(damaged)[0][0]), int(np.where(damaged)[1][0])
     for trace in  determine_repair(mainboard, row, col):
         try:
             mainboard[row, col] = trace
+            print((row, col), ": ", mainboard[row, col])
             return repair(mainboard, {(row, col)})
-        except Exception:
+        except Exception as e:
+            print("Rollback: ", e)
             continue
 
     raise Exception(f"No valid trace found for {row, col}.")
