@@ -80,6 +80,7 @@ def _repair_from_queue(damaged_mainboard:Mainboard,
     mainboard = damaged_mainboard.copy()
     height = len(mainboard)
     width = len(mainboard[0])
+    full_circuit_length = np.sum(mainboard != '#')
     repairs = {}
     for (i, j) in queue:
         repair_options = determine_repair(mainboard, i, j)
@@ -91,6 +92,12 @@ def _repair_from_queue(damaged_mainboard:Mainboard,
 
     for (i, j) in repairs:
         mainboard[i, j] = repairs[(i, j)]
+        circuit = determine_circuit(mainboard, i, j)
+        # For each repair carried out, check immediately if it completes a circuit.
+        if not circuit:
+            continue
+        if len(circuit) < full_circuit_length:
+            return (False, mainboard, None)
 
     queue = {(i, j) for i in range(height) for j in range(width)
                  if ((i+1, j) in repairs or (i-1, j) in repairs
@@ -114,6 +121,9 @@ def repair_partial(damaged_mainboard:Mainboard,
     return mainboard
 
 def determine_circuit(mainboard:Mainboard, row:int, col:int)-> set[tuple[int, int]] | None:
+    if mainboard[row, col] == '.':
+        return None
+    
     queue = {(row, col)}
     visited = set()
     while any(queue):
@@ -152,24 +162,18 @@ def is_full_circuit(mainboard:Mainboard) -> bool:
 def repair(damaged_mainboard:Mainboard,
            queue:set[tuple[int, int]]=None) -> Mainboard:
     # Do a partial repair first; we don't need to consider rollbacks for this.
-    mainboard = repair_partial(damaged_mainboard)
-
-    # Terminate when a full circuit is found.
-    if is_full_circuit(mainboard):
-        return mainboard
+    mainboard = repair_partial(damaged_mainboard, queue)
 
     damaged = (mainboard == ".")
     if not np.any(damaged):
-        raise Exception("Circuit is fragmented.")
+        return mainboard
     
     row, col = int(np.where(damaged)[0][0]), int(np.where(damaged)[1][0])
     for trace in  determine_repair(mainboard, row, col):
         try:
             mainboard[row, col] = trace
-            print((row, col), ": ", mainboard[row, col])
             return repair(mainboard, {(row, col)})
         except Exception as e:
-            print("Rollback: ", e)
             continue
 
     raise Exception(f"No valid trace found for {row, col}.")
